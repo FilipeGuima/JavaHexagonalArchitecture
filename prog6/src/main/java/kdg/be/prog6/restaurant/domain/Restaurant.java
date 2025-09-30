@@ -5,20 +5,24 @@ import java.util.List;
 
 public class Restaurant {
 
+    private RestaurantId restaurantId;
     private String name;
     private String address;
-    private Dish dish;
     private String url;
     private Cuisine cuisine;
 
     private final List<Object> domainEvents = new ArrayList<>();
 
-    public Restaurant(String address, Cuisine cuisine, Dish dish, String name, String url) {
+    public Restaurant(String address, Cuisine cuisine, String name, String url) {
+        this.restaurantId = RestaurantId.create();
         this.address = address;
         this.cuisine = cuisine;
-        this.dish = dish;
         this.name = name;
         this.url = url;
+    }
+
+    public RestaurantId getRestaurantId() {
+        return restaurantId;
     }
 
     public String getAddress() {
@@ -27,10 +31,6 @@ public class Restaurant {
 
     public Cuisine getCuisine() {
         return cuisine;
-    }
-
-    public Dish getDish() {
-        return dish;
     }
 
     public List<Object> getDomainEvents() {
@@ -49,9 +49,9 @@ public class Restaurant {
     @Override
     public String toString() {
         return "Restaurant{" +
-                "address='" + getAddress() + '\'' +
+                "restaurantId=" + restaurantId +
+                ", address='" + getAddress() + '\'' +
                 ", name='" + getName() + '\'' +
-                ", dish=" + getDish() +
                 ", url='" + getUrl() + '\'' +
                 ", cuisine=" + getCuisine() +
                 ", domainEvents=" + getDomainEvents() +

@@ -1,34 +1,60 @@
 package kdg.be.prog6.restaurant.domain;
 
+import kdg.be.prog6.common.events.RestaurantOpenedEvent;
+
+import java.util.ArrayList;
+import java.util.List;
+
 public class Owner {
+    private OwnerId ownerId;
     private int phoneNumber;
-    private String emai;
+    private String email;
     private Restaurant restaurant;
 
-    public Owner(String emai, int phoneNumber, Restaurant restaurant) {
-        this.emai = emai;
+    private final List<Object> domainEvents = new ArrayList<>();
+
+    public Owner(OwnerId ownerId, String email, int phoneNumber) {
+        this.ownerId = ownerId;
+        this.email = email;
         this.phoneNumber = phoneNumber;
-        this.restaurant = restaurant;
     }
 
-    public String getEmai() {
-        return emai;
+    public void registerNewRestaurant(Restaurant newRestaurant) {
+        if (this.restaurant != null) {
+            throw new IllegalStateException("Owner already has a restaurant.");
+        }
+        this.restaurant = newRestaurant;
+        this.domainEvents.add(new RestaurantOpenedEvent(
+                this.ownerId.uuid(),
+                newRestaurant.getRestaurantId().uuid(),
+                newRestaurant.getName()
+        ));    }
+
+    public OwnerId getOwnerId() {
+        return ownerId;
+    }
+
+    public String getEmail() {
+        return email;
     }
 
     public int getPhoneNumber() {
         return phoneNumber;
     }
 
-    public void openRestaurant(Restaurant restaurant) {
-        this.restaurant = restaurant;
-//TODO create even for opening restaurant
-        //        this.domainEvents.add(new (
+    public Restaurant getRestaurant() {
+        return restaurant;
+    }
+
+    public List<Object> getDomainEvents() {
+        return domainEvents;
     }
 
     @Override
     public String toString() {
         return "Owner{" +
-                "emai='" + getEmai() + '\'' +
+                "ownerId=" + ownerId +
+                ", email='" + getEmail() + '\'' +
                 ", phoneNumber=" + getPhoneNumber() +
                 '}';
     }
