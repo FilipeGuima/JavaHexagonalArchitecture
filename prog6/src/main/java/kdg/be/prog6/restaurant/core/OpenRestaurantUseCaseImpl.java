@@ -31,7 +31,9 @@ public class OpenRestaurantUseCaseImpl implements OpenRestaurantUseCase {
                 command.fullAddress(),
                 command.cuisine(),
                 command.name(),
-                command.pictureUrls()
+                command.pictureUrls(),
+                command.openingHours(),
+                command.defaultPreparationTime()
         );
 
         owner.registerNewRestaurant(restaurant);

@@ -1,0 +1,29 @@
+### Variables
+@ownerId = 123e4567-e89b-12d3-a456-426614174000
+
+### Create a new restaurant
+# @name openRestaurant
+POST http://localhost:8080/restaurants
+Content-Type: application/json
+
+{
+  "ownerId": "{{ownerId}}",
+  "name": "The Golden Spoon",
+  "fullAddress": "456 Gourmet Ave, Flavor City",
+  "contactEmail": "contact@goldenspoon.com",
+  "pictureUrls": "http://example.com/restaurant.jpg",
+  "defaultPreparationTime": "PT20M",
+  "cuisine": "FRENCH",
+  "openingHours": {
+    "Friday": "18:00-23:00",
+    "Saturday": "18:00-23:00"
+  }
+}
+
+###
+### Find all restaurants
+# @name findAllRestaurants
+GET http://localhost:8080/restaurants
+Accept: application/json
+
+###
