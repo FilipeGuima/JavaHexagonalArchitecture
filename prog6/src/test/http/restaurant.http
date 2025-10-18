@@ -12,13 +12,21 @@ Content-Type: application/json
   "fullAddress": "456 Gourmet Ave, Flavor City",
   "contactEmail": "contact@goldenspoon.com",
   "pictureUrls": "http://example.com/restaurant.jpg",
-  "defaultPreparationTime": "PT20M",
+  "defaultPreparationTimeInMinutes": 20,
   "cuisine": "FRENCH",
   "openingHours": {
-    "Friday": "18:00-23:00",
-    "Saturday": "18:00-23:00"
+    "FRIDAY": "18:00-23:00",
+    "SATURDAY": "18:00-23:00"
   }
 }
+
+###
+### Find all restaurants
+# @name findAllRestaurants
+GET http://localhost:8080/restaurants
+Accept: application/json
+
+###
 
 ###
 ### Find all restaurants

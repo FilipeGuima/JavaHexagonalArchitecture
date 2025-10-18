@@ -2,12 +2,17 @@ package kdg.be.prog6.restaurant.adapter.out;
 
 import jakarta.persistence.*;
 import kdg.be.prog6.restaurant.domain.Cuisine;
+import kdg.be.prog6.restaurant.domain.TimeRange;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
+import java.time.DayOfWeek;
 import java.time.Duration;
 import java.util.Map;
 import java.util.UUID;
 
 @Entity
-@Table(name = "restaurant")
+@Table(name = "restaurant", schema = "restaurant")
 public class RestaurantJpaEntity {
     @Id
     private UUID id;
@@ -18,7 +23,10 @@ public class RestaurantJpaEntity {
     private Cuisine cuisine;
 
     @ElementCollection(fetch = FetchType.EAGER)
-    private Map<String, String> openingHours;
+    @CollectionTable(name = "restaurant_opening_hours", joinColumns = @JoinColumn(name = "restaurant_id"),schema = "restaurant")
+    @MapKeyEnumerated(EnumType.STRING)
+    private Map<DayOfWeek, TimeRange> openingHours;
+
     private Duration defaultPreparationTime;
 
     public String getAddress() {
@@ -61,11 +69,11 @@ public class RestaurantJpaEntity {
         this.name = name;
     }
 
-    public Map<String, String> getOpeningHours() {
+    public Map<DayOfWeek, TimeRange> getOpeningHours() {
         return openingHours;
     }
 
-    public void setOpeningHours(Map<String, String> openingHours) {
+    public void setOpeningHours(Map<DayOfWeek, TimeRange> openingHours) {
         this.openingHours = openingHours;
     }
 

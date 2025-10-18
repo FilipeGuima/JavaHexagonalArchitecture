@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -36,7 +37,7 @@ public class RestaurantController {
                 request.fullAddress(),
                 request.contactEmail(),
                 request.pictureUrls(),
-                request.defaultPreparationTime(),
+                Duration.ofMinutes(request.defaultPreparationTimeInMinutes()),
                 request.cuisine(),
                 request.openingHours()
         );

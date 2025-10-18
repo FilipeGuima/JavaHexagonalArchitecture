@@ -1,24 +1,28 @@
 package kdg.be.prog6.restaurant.domain;
 
+import java.time.DayOfWeek;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 public class Restaurant {
 
     private RestaurantId restaurantId;
+    private UUID ownerId;
     private String name;
     private String address;
     private String url;
     private Cuisine cuisine;
-    private Map<String, String> openingHours;
+    private Map<DayOfWeek, TimeRange> openingHours;
     private Duration defaultPreparationTime;
 
     private final List<Object> domainEvents = new ArrayList<>();
 
-    public Restaurant(String address, Cuisine cuisine, String name, String url, Map<String, String> openingHours, Duration defaultPreparationTime) {
+    public Restaurant(UUID ownerId, String address, Cuisine cuisine, String name, String url, Map<DayOfWeek, TimeRange> openingHours, Duration defaultPreparationTime) {
         this.restaurantId = RestaurantId.create();
+        this.ownerId = ownerId;
         this.address = address;
         this.cuisine = cuisine;
         this.name = name;
@@ -27,7 +31,7 @@ public class Restaurant {
         this.defaultPreparationTime = defaultPreparationTime;
     }
 
-    public Map<String, String> getOpeningHours() {
+    public Map<DayOfWeek, TimeRange> getOpeningHours() {
         return openingHours;
     }
 

@@ -1,7 +1,5 @@
 package kdg.be.prog6.restaurant.adapter.in.response;
 
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import kdg.be.prog6.common.configuration.DurationSerializer;
 import kdg.be.prog6.restaurant.domain.Cuisine;
 import kdg.be.prog6.restaurant.domain.TimeRange;
 
@@ -15,7 +13,6 @@ public record RestaurantDto(
         String name,
         String address,
         String url,
-        @JsonSerialize(using = DurationSerializer.class)
         Duration defaultPreparationTime,
         Cuisine cuisine,
         Map<DayOfWeek, TimeRange> openingHours

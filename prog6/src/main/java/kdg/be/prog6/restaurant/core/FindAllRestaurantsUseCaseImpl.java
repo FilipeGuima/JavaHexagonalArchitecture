@@ -18,6 +18,6 @@ public class FindAllRestaurantsUseCaseImpl implements FindAllRestaurantsPort {
 
     @Override
     public List<Restaurant> findAll() {
-        return this.loadRestaurantPort.loadAll();
+        return this.loadRestaurantPort.loadAllRestaurants();
     }
 }
