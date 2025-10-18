@@ -4,6 +4,7 @@ import kdg.be.prog6.restaurant.adapter.in.response.RestaurantDto;
 import kdg.be.prog6.restaurant.adapter.in.request.OpenRestaurantRequest;
 import kdg.be.prog6.restaurant.core.FindAllRestaurantsUseCaseImpl;
 import kdg.be.prog6.restaurant.domain.Restaurant;
+import kdg.be.prog6.restaurant.domain.exceptions.OwnerNotFoundException;
 import kdg.be.prog6.restaurant.port.in.FindAllRestaurantsPort;
 import kdg.be.prog6.restaurant.port.in.OpenRestaurantCommand;
 import kdg.be.prog6.restaurant.port.in.OpenRestaurantUseCase;
@@ -29,8 +30,7 @@ public class RestaurantController {
     }
 
     @PostMapping("/restaurants")
-    public ResponseEntity<RestaurantDto> openRestaurant(@RequestBody OpenRestaurantRequest request) {
-        //TODO: THROWS
+    public ResponseEntity<RestaurantDto> openRestaurant(@RequestBody OpenRestaurantRequest request) throws OwnerNotFoundException {
         OpenRestaurantCommand command = new OpenRestaurantCommand(
                 request.ownerId(),
                 request.name(),
@@ -45,13 +45,13 @@ public class RestaurantController {
         Restaurant restaurant = this.openRestaurantUseCase.openRestaurant(command);
 
         return ResponseEntity.ok(new RestaurantDto(
-                restaurant.getRestaurantId().uuid(),
-                restaurant.getName(),
-                restaurant.getAddress(),
-                restaurant.getUrl(),
-                restaurant.getDefaultPreparationTime(),
-                restaurant.getCuisine(),
-                restaurant.getOpeningHours()
+                        restaurant.getRestaurantId().uuid(),
+                        restaurant.getName(),
+                        restaurant.getAddress(),
+                        restaurant.getUrl(),
+                        restaurant.getDefaultPreparationTime(),
+                        restaurant.getCuisine(),
+                        restaurant.getOpeningHours()
                 )
         );
     }
@@ -67,7 +67,7 @@ public class RestaurantController {
                         restaurant.getDefaultPreparationTime(),
                         restaurant.getCuisine(),
                         restaurant.getOpeningHours()
-                        ))
+                ))
                 .collect(Collectors.toList());
 
         return ResponseEntity.ok(restaurantDtos);

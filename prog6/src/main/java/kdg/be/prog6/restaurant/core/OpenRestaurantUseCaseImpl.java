@@ -2,6 +2,7 @@ package kdg.be.prog6.restaurant.core;
 
 
 import kdg.be.prog6.restaurant.domain.Restaurant;
+import kdg.be.prog6.restaurant.domain.exceptions.OwnerNotFoundException;
 import kdg.be.prog6.restaurant.port.in.OpenRestaurantCommand;
 import kdg.be.prog6.restaurant.port.in.OpenRestaurantUseCase;
 import kdg.be.prog6.restaurant.port.out.UpdateRestaurantPort;
@@ -11,12 +12,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 public class OpenRestaurantUseCaseImpl implements OpenRestaurantUseCase {
     private final Logger logger = LoggerFactory.getLogger(OpenRestaurantUseCaseImpl.class);
 
     private final List<UpdateRestaurantPort> updateRestaurantPorts;
+
+    private static final UUID VALID_OWNER_ID = UUID.fromString("123e4567-e89b-12d3-a456-426614174000");
 
 
     public OpenRestaurantUseCaseImpl(List<UpdateRestaurantPort> updateRestaurantPorts) {
@@ -25,7 +29,11 @@ public class OpenRestaurantUseCaseImpl implements OpenRestaurantUseCase {
 
     @Override
     @Transactional
-    public Restaurant openRestaurant(OpenRestaurantCommand command) {
+    public Restaurant openRestaurant(OpenRestaurantCommand command) throws OwnerNotFoundException {
+        if (!command.ownerId().equals(VALID_OWNER_ID)) {
+            throw new OwnerNotFoundException("Owner with ID " + command.ownerId() + " not found.");
+        }
+
         Restaurant restaurant = new Restaurant(
                 command.ownerId(),
                 command.fullAddress(),

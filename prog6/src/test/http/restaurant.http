@@ -35,3 +35,23 @@ GET http://localhost:8080/restaurants
 Accept: application/json
 
 ###
+
+### Create a new restaurant with an INVALID owner
+# @name openRestaurantInvalidOwner
+POST http://localhost:8080/restaurants
+Content-Type: application/json
+
+{
+  "ownerId": "00000000-0000-0000-0000-000000000000",
+  "name": "The Broken Spoon",
+  "fullAddress": "789 Error Lane, Faulty Towers",
+  "contactEmail": "fail@test.com",
+  "pictureUrls": "http://example.com/broken.jpg",
+  "defaultPreparationTimeInMinutes": 30,
+  "cuisine": "FRENCH",
+  "openingHours": {
+    "MONDAY": "10:00-12:00"
+  }
+}
+
+###
