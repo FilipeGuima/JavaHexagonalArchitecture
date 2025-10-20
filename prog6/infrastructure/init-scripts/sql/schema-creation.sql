@@ -12,9 +12,9 @@ CREATE TABLE IF NOT EXISTS restaurant.restaurant (
 
 CREATE TABLE IF NOT EXISTS restaurant.restaurant_opening_hours (
                                                                    restaurant_id UUID NOT NULL,
-                                                                   opening_hours_key VARCHAR(255) NOT NULL,
-                                                                   open TIME,
-                                                                   close TIME,
-                                                                   PRIMARY KEY (restaurant_id, opening_hours_key),
+                                                                   day VARCHAR(50) NOT NULL,
+                                                                   open_time TIME,
+                                                                   close_time TIME,
+                                                                   PRIMARY KEY (restaurant_id, day),
                                                                    FOREIGN KEY (restaurant_id) REFERENCES restaurant.restaurant(id)
 );

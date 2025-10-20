@@ -1,11 +1,16 @@
 package kdg.be.prog6.restaurant.adapter.out;
 
+import kdg.be.prog6.restaurant.domain.Dish;
 import kdg.be.prog6.restaurant.domain.Restaurant;
+import kdg.be.prog6.restaurant.domain.RestaurantId;
+import kdg.be.prog6.restaurant.domain.TimeRange;
 import kdg.be.prog6.restaurant.port.out.LoadRestaurantPort;
 import kdg.be.prog6.restaurant.port.out.UpdateRestaurantPort;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Repository
@@ -25,6 +30,12 @@ public class RestaurantJpaAdapter implements LoadRestaurantPort, UpdateRestauran
     }
 
     @Override
+    public Optional<Restaurant> loadById(RestaurantId restaurantId) {
+        return restaurantRepository.findById(restaurantId.uuid())
+                .map(this::mapToRestaurantDomainEntity);
+    }
+
+    @Override
     public Restaurant update(Restaurant restaurant) {
         RestaurantJpaEntity entity = mapToRestaurantJpaEntity(restaurant);
         restaurantRepository.save(entity);
@@ -33,14 +44,48 @@ public class RestaurantJpaAdapter implements LoadRestaurantPort, UpdateRestauran
 
     private Restaurant mapToRestaurantDomainEntity(RestaurantJpaEntity entity) {
         return new Restaurant(
-                entity.getId(),
-                entity.getAddress(),
-                entity.getCuisine(),
+                RestaurantId.of(entity.getId()),
+                entity.getId(), // TODO: separate field
                 entity.getName(),
+                entity.getAddress(),
                 entity.getUrl(),
-                entity.getOpeningHours(),
-                entity.getDefaultPreparationTime()
+                entity.getCuisine(),
+                entity.getOpeningHours() == null ? Map.of() : entity.getOpeningHours().stream()
+                        .collect(Collectors.toMap(
+                                OpeningHourJpaEntity::getDay,
+                                h -> new TimeRange(h.getOpen(), h.getClose())
+                        )),
+                entity.getDefaultPreparationTime(),
+                entity.getMenu() == null ? List.of() : entity.getMenu().stream()
+                        .map(this::mapToDishDomainEntity)
+                        .collect(Collectors.toList())
         );
+    }
+
+    private Dish mapToDishDomainEntity(DishJpaEntity embeddable) {
+        return new Dish(
+                embeddable.getDishId(),
+                embeddable.getDishName(),
+                embeddable.getType(),
+                embeddable.getFoodTag(),
+                embeddable.getDescription(),
+                embeddable.getPrice(),
+                embeddable.getPicture(),
+                embeddable.getStatus()
+        );
+    }
+    private DishJpaEntity mapToDishJpaEntity(Dish dish) {
+
+        DishJpaEntity embeddable = new DishJpaEntity();
+        embeddable.setDishId(dish.getDishId());
+        embeddable.setDishName(dish.getDishName());
+        embeddable.setType(dish.getType());
+        embeddable.setFoodTag(dish.getFoodTag());
+        embeddable.setDescription(dish.getDescription());
+        embeddable.setPrice(dish.getPrice());
+        embeddable.setPicture(dish.getPicture());
+        embeddable.setStatus(dish.getStatus());
+        return embeddable;
     }
 
     private RestaurantJpaEntity mapToRestaurantJpaEntity(Restaurant restaurant) {
@@ -50,8 +95,16 @@ public class RestaurantJpaAdapter implements LoadRestaurantPort, UpdateRestauran
         entity.setAddress(restaurant.getAddress());
         entity.setUrl(restaurant.getUrl());
         entity.setCuisine(restaurant.getCuisine());
-        entity.setOpeningHours(restaurant.getOpeningHours());
+        entity.setOpeningHours(restaurant.getOpeningHours() == null ? List.of() : restaurant.getOpeningHours().entrySet().stream()
+                .map(e -> new OpeningHourJpaEntity(e.getKey(), e.getValue().open(), e.getValue().close()))
+                .collect(Collectors.toList())
+        );
         entity.setDefaultPreparationTime(restaurant.getDefaultPreparationTime());
+        entity.setMenu(
+                restaurant.getMenu() == null ? List.of() : restaurant.getMenu().stream()
+                        .map(this::mapToDishJpaEntity)
+                        .collect(Collectors.toList())
+        );
         return entity;
     }
 }

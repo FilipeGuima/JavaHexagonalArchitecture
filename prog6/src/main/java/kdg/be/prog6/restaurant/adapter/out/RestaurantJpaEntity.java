@@ -2,13 +2,9 @@ package kdg.be.prog6.restaurant.adapter.out;
 
 import jakarta.persistence.*;
 import kdg.be.prog6.restaurant.domain.Cuisine;
-import kdg.be.prog6.restaurant.domain.TimeRange;
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.type.SqlTypes;
 
-import java.time.DayOfWeek;
 import java.time.Duration;
-import java.util.Map;
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -23,9 +19,12 @@ public class RestaurantJpaEntity {
     private Cuisine cuisine;
 
     @ElementCollection(fetch = FetchType.EAGER)
-    @CollectionTable(name = "restaurant_opening_hours", joinColumns = @JoinColumn(name = "restaurant_id"),schema = "restaurant")
-    @MapKeyEnumerated(EnumType.STRING)
-    private Map<DayOfWeek, TimeRange> openingHours;
+    @CollectionTable(name = "restaurant_opening_hours", joinColumns = @JoinColumn(name = "restaurant_id"), schema = "restaurant")
+    private List<OpeningHourJpaEntity> openingHours;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "restaurant_menu", joinColumns = @JoinColumn(name = "restaurant_id"), schema = "restaurant")
+    private List<DishJpaEntity> menu;
 
     private Duration defaultPreparationTime;
 
@@ -69,11 +68,11 @@ public class RestaurantJpaEntity {
         this.name = name;
     }
 
-    public Map<DayOfWeek, TimeRange> getOpeningHours() {
+    public List<OpeningHourJpaEntity> getOpeningHours() {
         return openingHours;
     }
 
-    public void setOpeningHours(Map<DayOfWeek, TimeRange> openingHours) {
+    public void setOpeningHours(List<OpeningHourJpaEntity> openingHours) {
         this.openingHours = openingHours;
     }
 
@@ -83,5 +82,13 @@ public class RestaurantJpaEntity {
 
     public void setUrl(String url) {
         this.url = url;
+    }
+
+    public List<DishJpaEntity> getMenu() {
+        return this.menu;
+    }
+
+    public void setMenu(List<DishJpaEntity> menu) {
+        this.menu = menu;
     }
 }

@@ -1,0 +1,56 @@
+package kdg.be.prog6.restaurant.adapter.out;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Embeddable;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import java.time.DayOfWeek;
+import java.time.LocalTime;
+
+@Embeddable
+public class OpeningHourJpaEntity {
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "day")
+    private DayOfWeek day;
+
+    @Column(name = "open_time")
+    private LocalTime open;
+
+    @Column(name = "close_time")
+    private LocalTime close;
+
+    public OpeningHourJpaEntity() {
+    }
+
+    public OpeningHourJpaEntity(DayOfWeek day, LocalTime open, LocalTime close) {
+        this.day = day;
+        this.open = open;
+        this.close = close;
+    }
+
+    public DayOfWeek getDay() {
+        return day;
+    }
+
+    public void setDay(DayOfWeek day) {
+        this.day = day;
+    }
+
+    public LocalTime getOpen() {
+        return open;
+    }
+
+    public void setOpen(LocalTime open) {
+        this.open = open;
+    }
+
+    public LocalTime getClose() {
+        return close;
+    }
+
+    public void setClose(LocalTime close) {
+        this.close = close;
+    }
+}
+

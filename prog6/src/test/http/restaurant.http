@@ -12,7 +12,7 @@ Content-Type: application/json
   "fullAddress": "456 Gourmet Ave, Flavor City",
   "contactEmail": "contact@goldenspoon.com",
   "pictureUrls": "http://example.com/restaurant.jpg",
-  "defaultPreparationTimeInMinutes": 20,
+  "defaultPreparationTimeInMinutes": 200,
   "cuisine": "FRENCH",
   "openingHours": {
     "FRIDAY": "18:00-23:00",
@@ -55,3 +55,21 @@ Content-Type: application/json
 }
 
 ###
+
+### Update a draft dish
+# @name updateDraftDish
+PUT http://localhost:8080/restaurants/{{restaurantId}}/dishes/{{dishId}}
+Content-Type: application/json
+
+{
+  "name": "Updated Dish Name",
+  "type": "MAIN",
+  "foodTag": "VEGETARIAN",
+  "description": "A tasty update",
+  "price": 12.50,
+  "picture": "http://example.com/dish.jpg"
+}
+
+### Publish a dish
+# @name publishDish
+POST http://localhost:8080/restaurants/{{restaurantId}}/dishes/{{dishId}}/publish

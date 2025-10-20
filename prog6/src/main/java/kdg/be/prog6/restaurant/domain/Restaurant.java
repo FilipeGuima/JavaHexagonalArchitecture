@@ -1,5 +1,10 @@
 package kdg.be.prog6.restaurant.domain;
 
+import kdg.be.prog6.common.events.DomainEvent;
+import kdg.be.prog6.common.events.RestaurantOpenedEvent;
+import kdg.be.prog6.restaurant.domain.exceptions.DishNameNotUniqueException;
+import kdg.be.prog6.restaurant.domain.exceptions.TooManyPublishedDishesException;
+
 import java.time.DayOfWeek;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -8,6 +13,8 @@ import java.util.Map;
 import java.util.UUID;
 
 public class Restaurant {
+
+    private static final int MAX_PUBLISHED_DISHES = 10;
 
     private RestaurantId restaurantId;
     private UUID ownerId;
@@ -18,10 +25,11 @@ public class Restaurant {
     private Map<DayOfWeek, TimeRange> openingHours;
     private Duration defaultPreparationTime;
 
-    private final List<Object> domainEvents = new ArrayList<>();
+    private List<Dish> menu = new ArrayList<>();
 
-    public Restaurant(UUID ownerId, String address, Cuisine cuisine, String name, String url, Map<DayOfWeek, TimeRange> openingHours, Duration defaultPreparationTime) {
-        this.restaurantId = RestaurantId.create();
+    private final List<DomainEvent> domainEvents = new ArrayList<>();
+
+    public Restaurant(UUID ownerId, String address, Cuisine cuisine, String name, String url, Map<DayOfWeek, TimeRange> openingHours, Duration defaultPreparationTime) {        this.restaurantId = RestaurantId.create();
         this.ownerId = ownerId;
         this.address = address;
         this.cuisine = cuisine;
@@ -29,40 +37,91 @@ public class Restaurant {
         this.url = url;
         this.openingHours = openingHours;
         this.defaultPreparationTime = defaultPreparationTime;
+
+        this.domainEvents.add(new RestaurantOpenedEvent(
+                this.ownerId, this.restaurantId.uuid(), this.name,
+                this.openingHours
+        ));
     }
 
-    public Map<DayOfWeek, TimeRange> getOpeningHours() {
-        return openingHours;
+    public Restaurant(RestaurantId restaurantId, UUID ownerId, String name, String address, String url, Cuisine cuisine, Map<DayOfWeek, TimeRange> openingHours, Duration defaultPreparationTime, List<Dish> menu) {
+        this.restaurantId = restaurantId;
+        this.ownerId = ownerId;
+        this.name = name;
+        this.address = address;
+        this.url = url;
+        this.cuisine = cuisine;
+        this.openingHours = openingHours;
+        this.defaultPreparationTime = defaultPreparationTime;
+        this.menu = menu;
     }
 
-    public Duration getDefaultPreparationTime() {
-        return defaultPreparationTime;
+    public void addDishToMenu(Dish newDish) {
+        boolean nameExists = this.menu.stream()
+                .anyMatch(dish -> dish.getDishName().equalsIgnoreCase(newDish.getDishName()));
+
+        if (nameExists) {
+            throw new DishNameNotUniqueException("A dish with the name '" + newDish.getDishName() + "' already exists.");        }
+
+        this.menu.add(newDish);
+
+        // TODO: Publish a DishAddedToDraftsEvent
     }
 
-    public RestaurantId getRestaurantId() {
-        return restaurantId;
+    public void updateDraftDish(DishId dishId, Dish updatedDish) {
+        Dish existingDish = this.menu.stream()
+                .filter(d -> d.getDishId().equals(dishId))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("Dish with ID " + dishId.uuid() + " not found in menu."));
+
+        if (existingDish.getStatus() != DishStatus.DRAFT) {
+            throw new IllegalStateException("Cannot edit a dish that is not in DRAFT status.");
+        }
+
+        if (!existingDish.getDishName().equalsIgnoreCase(updatedDish.getDishName())) {
+            boolean nameExists = this.menu.stream()
+                    .anyMatch(d -> d.getDishName().equalsIgnoreCase(updatedDish.getDishName()));
+            if (nameExists) {
+                throw new DishNameNotUniqueException("A dish with the name '" + updatedDish.getDishName() + "' already exists.");            }
+        }
+
+        this.menu.remove(existingDish);
+        this.menu.add(updatedDish);
+
+        // TODO: Publish a DishDraftUpdatedEvent
     }
 
-    public String getAddress() {
-        return address;
+    public void publishDish(DishId dishIdToPublish) {
+        Dish dish = this.menu.stream()
+                .filter(d -> d.getDishId().equals(dishIdToPublish))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("Dish with ID " + dishIdToPublish.uuid() + " not found in menu."));
+
+        if (dish.getStatus() == DishStatus.PUBLISHED) {
+            return;
+        }
+
+        long currentlyPublishedCount = this.menu.stream()
+                .filter(d -> d.getStatus() == DishStatus.PUBLISHED)
+                .count();
+
+        if (currentlyPublishedCount >= MAX_PUBLISHED_DISHES) {
+            throw new TooManyPublishedDishesException("Cannot publish dish. A restaurant can have at most " + MAX_PUBLISHED_DISHES + " published dishes.");        }
+
+        dish.setStatus(DishStatus.PUBLISHED);
+
+        // TODO: Publish a DishPublishedEvent
     }
 
-    public Cuisine getCuisine() {
-        return cuisine;
-    }
-
-    public List<Object> getDomainEvents() {
-        return domainEvents;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public String getUrl() {
-        return url;
-    }
-
+    public Map<DayOfWeek, TimeRange> getOpeningHours() { return openingHours; }
+    public Duration getDefaultPreparationTime() { return defaultPreparationTime; }
+    public RestaurantId getRestaurantId() { return restaurantId; }
+    public String getAddress() { return address; }
+    public Cuisine getCuisine() { return cuisine; }
+    public List<DomainEvent> getDomainEvents() { return domainEvents; }
+    public String getName() { return name; }
+    public String getUrl() { return url; }
+    public List<Dish> getMenu() { return menu; } // New getter
 
     @Override
     public String toString() {
@@ -74,6 +133,7 @@ public class Restaurant {
                 ", cuisine=" + getCuisine() +
                 ", openingHours=" + getOpeningHours() +
                 ", domainEvents=" + getDomainEvents() +
+                ", menuSize=" + (menu != null ? menu.size() : 0) +
                 '}';
     }
 }
