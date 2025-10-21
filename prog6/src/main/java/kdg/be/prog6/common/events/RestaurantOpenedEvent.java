@@ -16,7 +16,7 @@ public record RestaurantOpenedEvent(
 ) implements DomainEvent {
 
     public RestaurantOpenedEvent(UUID ownerId, UUID restaurantId, String restaurantName, Map<DayOfWeek, TimeRange> openingHours) {
-        this(LocalDateTime.now(), ownerId, restaurantId, restaurantName, openingHours); // <-- ADD TO CONSTRUCTOR
+        this(LocalDateTime.now(), ownerId, restaurantId, restaurantName, openingHours);
     }
 
     @Override

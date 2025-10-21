@@ -1,15 +1,13 @@
 package kdg.be.prog6.restaurant.adapter.out;
 
-import jakarta.persistence.Embeddable;
-import jakarta.persistence.Embedded;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
+import jakarta.persistence.*;
 import kdg.be.prog6.restaurant.domain.DishId;
 import kdg.be.prog6.restaurant.domain.DishStatus;
 import kdg.be.prog6.restaurant.domain.FoodTag;
 import kdg.be.prog6.restaurant.domain.Type;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Embeddable
 public class DishJpaEntity {
@@ -21,8 +19,9 @@ public class DishJpaEntity {
     @Enumerated(EnumType.STRING)
     private Type type;
 
-    @Enumerated(EnumType.STRING)
-    private FoodTag foodTag;
+    @Convert(converter = FoodTagListConverter.class)
+    @Column(name = "food_tag")
+    private List<FoodTag> foodTags;
 
     private String description;
     private BigDecimal price;
@@ -34,11 +33,11 @@ public class DishJpaEntity {
     public DishJpaEntity() {
     }
 
-    public DishJpaEntity(String description, DishId dishId, String dishName, FoodTag foodTag, String picture, BigDecimal price, DishStatus status, Type type) {
+    public DishJpaEntity(String description, DishId dishId, String dishName, List<FoodTag> foodTags, String picture, BigDecimal price, DishStatus status, Type type) {
         this.description = description;
         this.dishId = dishId;
         this.dishName = dishName;
-        this.foodTag = foodTag;
+        this.foodTags = foodTags;
         this.picture = picture;
         this.price = price;
         this.status = status;
@@ -69,12 +68,12 @@ public class DishJpaEntity {
         this.dishName = dishName;
     }
 
-    public FoodTag getFoodTag() {
-        return foodTag;
+    public List<FoodTag> getFoodTags() {
+        return foodTags;
     }
 
-    public void setFoodTag(FoodTag foodTag) {
-        this.foodTag = foodTag;
+    public void setFoodTags(List<FoodTag> foodTags) {
+        this.foodTags = foodTags;
     }
 
     public String getPicture() {
@@ -108,4 +107,18 @@ public class DishJpaEntity {
     public void setType(Type type) {
         this.type = type;
     }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        DishJpaEntity that = (DishJpaEntity) o;
+        return java.util.Objects.equals(dishId, that.dishId);
+    }
+
+    @Override
+    public int hashCode() {
+        return java.util.Objects.hash(dishId);
+    }
+
 }

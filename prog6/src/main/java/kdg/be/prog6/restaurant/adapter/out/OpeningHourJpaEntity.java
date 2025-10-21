@@ -6,6 +6,7 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import java.time.DayOfWeek;
 import java.time.LocalTime;
+import java.util.Objects;
 
 @Embeddable
 public class OpeningHourJpaEntity {
@@ -52,5 +53,17 @@ public class OpeningHourJpaEntity {
     public void setClose(LocalTime close) {
         this.close = close;
     }
-}
 
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        OpeningHourJpaEntity that = (OpeningHourJpaEntity) o;
+        return day == that.day && Objects.equals(open, that.open) && Objects.equals(close, that.close);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(day, open, close);
+    }
+}

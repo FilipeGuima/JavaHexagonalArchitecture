@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import kdg.be.prog6.restaurant.domain.Cuisine;
 
 import java.time.Duration;
-import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Entity
@@ -20,11 +20,11 @@ public class RestaurantJpaEntity {
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "restaurant_opening_hours", joinColumns = @JoinColumn(name = "restaurant_id"), schema = "restaurant")
-    private List<OpeningHourJpaEntity> openingHours;
+    private Set<OpeningHourJpaEntity> openingHours;
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "restaurant_menu", joinColumns = @JoinColumn(name = "restaurant_id"), schema = "restaurant")
-    private List<DishJpaEntity> menu;
+    private Set<DishJpaEntity> menu;
 
     private Duration defaultPreparationTime;
 
@@ -68,11 +68,11 @@ public class RestaurantJpaEntity {
         this.name = name;
     }
 
-    public List<OpeningHourJpaEntity> getOpeningHours() {
+    public Set<OpeningHourJpaEntity> getOpeningHours() {
         return openingHours;
     }
 
-    public void setOpeningHours(List<OpeningHourJpaEntity> openingHours) {
+    public void setOpeningHours(Set<OpeningHourJpaEntity> openingHours) {
         this.openingHours = openingHours;
     }
 
@@ -84,11 +84,11 @@ public class RestaurantJpaEntity {
         this.url = url;
     }
 
-    public List<DishJpaEntity> getMenu() {
+    public Set<DishJpaEntity> getMenu() {
         return this.menu;
     }
 
-    public void setMenu(List<DishJpaEntity> menu) {
+    public void setMenu(Set<DishJpaEntity> menu) {
         this.menu = menu;
     }
 }

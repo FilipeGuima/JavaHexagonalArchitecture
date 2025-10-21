@@ -3,7 +3,6 @@ package kdg.be.prog6.restaurant.core;
 import kdg.be.prog6.restaurant.domain.Dish;
 import kdg.be.prog6.restaurant.domain.Restaurant;
 import kdg.be.prog6.restaurant.domain.RestaurantId;
-import kdg.be.prog6.restaurant.domain.exceptions.DishNameNotUniqueException;
 import kdg.be.prog6.restaurant.domain.exceptions.RestaurantNotFoundException;
 import kdg.be.prog6.restaurant.port.in.AddDishToDraftsCommand;
 import kdg.be.prog6.restaurant.port.in.AddDishToDraftsUseCase;
@@ -36,17 +35,13 @@ public class AddDishToDraftsUseCaseImpl implements AddDishToDraftsUseCase {
         Dish newDish = Dish.createDraft(
                 command.name(),
                 command.type(),
-                command.foodTag(),
+                command.foodTags(),
                 command.description(),
                 command.price(),
                 command.picture()
         );
 
-        try {
-            restaurant.addDishToMenu(newDish);
-        } catch (DishNameNotUniqueException e) {
-            throw e;    
-        }
+        restaurant.addDishToMenu(newDish);
 
         updateRestaurantPorts.forEach(port -> port.update(restaurant));
 

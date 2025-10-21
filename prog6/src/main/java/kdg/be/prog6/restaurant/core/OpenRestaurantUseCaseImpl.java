@@ -1,7 +1,9 @@
 package kdg.be.prog6.restaurant.core;
 
 
+import kdg.be.prog6.restaurant.adapter.out.RestaurantEventPublisher;
 import kdg.be.prog6.restaurant.domain.Restaurant;
+import kdg.be.prog6.restaurant.domain.OwnerId;
 import kdg.be.prog6.restaurant.domain.exceptions.OwnerNotFoundException;
 import kdg.be.prog6.restaurant.port.in.OpenRestaurantCommand;
 import kdg.be.prog6.restaurant.port.in.OpenRestaurantUseCase;
@@ -19,12 +21,14 @@ public class OpenRestaurantUseCaseImpl implements OpenRestaurantUseCase {
     private final Logger logger = LoggerFactory.getLogger(OpenRestaurantUseCaseImpl.class);
 
     private final List<UpdateRestaurantPort> updateRestaurantPorts;
+    private final RestaurantEventPublisher eventPublisher;
 
-    private static final UUID VALID_OWNER_ID = UUID.fromString("123e4567-e89b-12d3-a456-426614174000");
+    private static final UUID VALID_OWNER_ID = OwnerId.DEFAULT_OWNER.uuid();
 
 
-    public OpenRestaurantUseCaseImpl(List<UpdateRestaurantPort> updateRestaurantPorts) {
+    public OpenRestaurantUseCaseImpl(List<UpdateRestaurantPort> updateRestaurantPorts, RestaurantEventPublisher eventPublisher) {
         this.updateRestaurantPorts = updateRestaurantPorts;
+        this.eventPublisher = eventPublisher;
     }
 
     @Override
@@ -45,6 +49,8 @@ public class OpenRestaurantUseCaseImpl implements OpenRestaurantUseCase {
         );
 
         updateRestaurantPorts.forEach(port -> port.update(restaurant));
+
+        eventPublisher.publish(restaurant);
 
         logger.info("Opened new restaurant: {}", restaurant.getName());
 

@@ -4,6 +4,7 @@ import kdg.be.prog6.restaurant.domain.Dish;
 import kdg.be.prog6.restaurant.domain.Restaurant;
 import kdg.be.prog6.restaurant.domain.RestaurantId;
 import kdg.be.prog6.restaurant.domain.TimeRange;
+import kdg.be.prog6.restaurant.domain.OwnerId;
 import kdg.be.prog6.restaurant.port.out.LoadRestaurantPort;
 import kdg.be.prog6.restaurant.port.out.UpdateRestaurantPort;
 import org.springframework.stereotype.Repository;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Repository
@@ -45,7 +47,7 @@ public class RestaurantJpaAdapter implements LoadRestaurantPort, UpdateRestauran
     private Restaurant mapToRestaurantDomainEntity(RestaurantJpaEntity entity) {
         return new Restaurant(
                 RestaurantId.of(entity.getId()),
-                entity.getId(), // TODO: separate field
+                OwnerId.DEFAULT_OWNER.uuid(), // hardcoded
                 entity.getName(),
                 entity.getAddress(),
                 entity.getUrl(),
@@ -67,7 +69,7 @@ public class RestaurantJpaAdapter implements LoadRestaurantPort, UpdateRestauran
                 embeddable.getDishId(),
                 embeddable.getDishName(),
                 embeddable.getType(),
-                embeddable.getFoodTag(),
+                embeddable.getFoodTags(),
                 embeddable.getDescription(),
                 embeddable.getPrice(),
                 embeddable.getPicture(),
@@ -80,7 +82,7 @@ public class RestaurantJpaAdapter implements LoadRestaurantPort, UpdateRestauran
         embeddable.setDishId(dish.getDishId());
         embeddable.setDishName(dish.getDishName());
         embeddable.setType(dish.getType());
-        embeddable.setFoodTag(dish.getFoodTag());
+        embeddable.setFoodTags(dish.getFoodTags());
         embeddable.setDescription(dish.getDescription());
         embeddable.setPrice(dish.getPrice());
         embeddable.setPicture(dish.getPicture());
@@ -95,15 +97,15 @@ public class RestaurantJpaAdapter implements LoadRestaurantPort, UpdateRestauran
         entity.setAddress(restaurant.getAddress());
         entity.setUrl(restaurant.getUrl());
         entity.setCuisine(restaurant.getCuisine());
-        entity.setOpeningHours(restaurant.getOpeningHours() == null ? List.of() : restaurant.getOpeningHours().entrySet().stream()
+        entity.setOpeningHours(restaurant.getOpeningHours() == null ? Set.of() : restaurant.getOpeningHours().entrySet().stream()
                 .map(e -> new OpeningHourJpaEntity(e.getKey(), e.getValue().open(), e.getValue().close()))
-                .collect(Collectors.toList())
+                .collect(Collectors.toSet())
         );
         entity.setDefaultPreparationTime(restaurant.getDefaultPreparationTime());
         entity.setMenu(
-                restaurant.getMenu() == null ? List.of() : restaurant.getMenu().stream()
+                restaurant.getMenu() == null ? Set.of() : restaurant.getMenu().stream()
                         .map(this::mapToDishJpaEntity)
-                        .collect(Collectors.toList())
+                        .collect(Collectors.toSet())
         );
         return entity;
     }

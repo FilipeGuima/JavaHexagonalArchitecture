@@ -1,12 +1,11 @@
 package kdg.be.prog6.restaurant.adapter.out;
 
 import kdg.be.prog6.restaurant.domain.Restaurant;
-import kdg.be.prog6.restaurant.port.out.UpdateRestaurantPort;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 
 @Component
-public class RestaurantEventPublisher implements UpdateRestaurantPort {
+public class RestaurantEventPublisher {
 
     private final ApplicationEventPublisher applicationEventPublisher;
 
@@ -14,8 +13,7 @@ public class RestaurantEventPublisher implements UpdateRestaurantPort {
         this.applicationEventPublisher = applicationEventPublisher;
     }
 
-    @Override
-    public Restaurant update(Restaurant restaurant) {
+    public Restaurant publish(Restaurant restaurant) {
         restaurant.getDomainEvents().forEach(applicationEventPublisher::publishEvent);
         restaurant.getDomainEvents().clear();
         return restaurant;

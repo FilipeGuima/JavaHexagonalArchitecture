@@ -40,7 +40,7 @@ public class UpdateDraftDishUseCaseImpl implements UpdateDraftDishUseCase {
                 new DishId(command.dishId()),
                 command.name(),
                 command.type(),
-                command.foodTag(),
+                command.foodTags(),
                 command.description(),
                 command.price(),
                 command.picture(),

@@ -12,7 +12,7 @@ public class Dish {
 
     private Type type;
 
-    private FoodTag foodTag;
+    private List<FoodTag> foodTags;
 
     private String description;
     private BigDecimal price;
@@ -22,23 +22,23 @@ public class Dish {
 
     protected Dish() {}
 
-    public Dish(DishId dishId, String dishName, Type type, FoodTag foodTag, String description, BigDecimal price, String picture, DishStatus status) {
+    public Dish(DishId dishId, String dishName, Type type, List<FoodTag> foodTags, String description, BigDecimal price, String picture, DishStatus status) {
         this.dishId = dishId;
         this.dishName = dishName;
         this.type = type;
-        this.foodTag = foodTag;
+        this.foodTags = foodTags;
         this.description = description;
         this.price = price;
         this.picture = picture;
         this.status = status;
     }
 
-    public static Dish createDraft(String dishName, Type type, FoodTag foodTag, String description, BigDecimal price, String picture) {
+    public static Dish createDraft(String dishName, Type type, List<FoodTag> foodTags, String description, BigDecimal price, String picture) {
         return new Dish(
                 DishId.create(),
                 dishName,
                 type,
-                foodTag,
+                foodTags,
                 description,
                 price,
                 picture,
@@ -49,7 +49,7 @@ public class Dish {
     public DishId getDishId() { return dishId; }
     public String getDishName() { return dishName; }
     public Type getType() { return type; }
-    public FoodTag getFoodTag() { return foodTag; }
+    public List<FoodTag> getFoodTags() { return foodTags; }
     public String getDescription() { return description; }
     public BigDecimal getPrice() { return price; }
     public String getPicture() { return picture; }
