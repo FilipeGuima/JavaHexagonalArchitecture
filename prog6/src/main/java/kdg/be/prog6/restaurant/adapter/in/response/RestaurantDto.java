@@ -15,6 +15,7 @@ public record RestaurantDto(
         String url,
         Duration defaultPreparationTime,
         Cuisine cuisine,
-        Map<DayOfWeek, TimeRange> openingHours
+        Map<DayOfWeek, TimeRange> openingHours,
+        boolean open
 ) {
 }

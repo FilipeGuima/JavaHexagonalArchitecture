@@ -46,13 +46,13 @@ Content-Type: application/json
   }
 }
 
-###
+### Post a dish
 
-POST http://localhost:8080/restaurants/424a88b2-879b-4c1b-9914-154da36be0a3/dishes
+POST http://localhost:8080/restaurants/4d4711fe-299e-41be-9518-d00bb813150f/dishes
 Content-Type: application/json
 
 {
-  "name": "TESTUBGGGGG",
+  "name": "TESTING",
   "type": "MAIN",
   "foodTags": ["VEGAN"],
   "description": "A new dish to be updated",
@@ -63,12 +63,12 @@ Content-Type: application/json
 
 ### Update a draft dish
 # @name updateDraftDish
-PUT http://localhost:8080/restaurants/424a88b2-879b-4c1b-9914-154da36be0a3/dishes/7812092f-8acf-4a53-8d1d-b610ad1c9d77
+PUT http://localhost:8080/restaurants/4d4711fe-299e-41be-9518-d00bb813150f/dishes/12b88924-cded-4147-9faa-1b6bd7465b72
 Content-Type: application/json
 
 {
   "name": "Updated Dish Name",
-  "type": "MAIN",
+  "type": "STARTER",
   "foodTags": ["VEGETARIAN", "LACTOSE"],
   "description": "A tasty update",
   "price": 12.50,
@@ -77,5 +77,44 @@ Content-Type: application/json
 
 ### Publish a specific dish
 # @name publishSpecificDish
-POST http://localhost:8080/restaurants/424a88b2-879b-4c1b-9914-154da36be0a3/dishes/7812092f-8acf-4a53-8d1d-b610ad1c9d77/publish
+POST http://localhost:8080/restaurants/4d4711fe-299e-41be-9518-d00bb813150f/dishes/12b88924-cded-4147-9faa-1b6bd7465b72/publish
 Content-Type: application/json
+
+### Unpublish a specific dish
+# @name unpublishSpecificDish
+POST http://localhost:8080/restaurants/4d4711fe-299e-41be-9518-d00bb813150f/dishes/12b88924-cded-4147-9faa-1b6bd7465b72/unpublish
+Content-Type: application/json
+
+### Apply all pending (draft) dish changes
+# @name applyAllPendingChanges
+POST http://localhost:8080/restaurants/4d4711fe-299e-41be-9518-d00bb813150f/dishes/apply-pending
+Content-Type: application/json
+
+### Mark a dish as out of stock
+# @name markOutOfStock
+POST http://localhost:8080/restaurants/4d4711fe-299e-41be-9518-d00bb813150f/dishes/12b88924-cded-4147-9faa-1b6bd7465b72/out-of-stock
+Content-Type: application/json
+
+### Restock a dish (mark back in stock)
+# @name restockDish
+POST http://localhost:8080/restaurants/4d4711fe-299e-41be-9518-d00bb813150f/dishes/12b88924-cded-4147-9faa-1b6bd7465b72/restock
+Content-Type: application/json
+
+### Manually CLOSE the restaurant
+# @name setRestaurantClosed
+POST http://localhost:8080/restaurants/4d4711fe-299e-41be-9518-d00bb813150f/open
+Content-Type: application/json
+
+{
+  "open": false
+}
+
+###
+### Manually OPEN the restaurant
+# @name setRestaurantOpen
+POST http://localhost:8080/restaurants/4d4711fe-299e-41be-9518-d00bb813150f/open
+Content-Type: application/json
+
+{
+  "open": true
+}

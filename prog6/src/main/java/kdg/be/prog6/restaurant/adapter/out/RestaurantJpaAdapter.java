@@ -60,7 +60,8 @@ public class RestaurantJpaAdapter implements LoadRestaurantPort, UpdateRestauran
                 entity.getDefaultPreparationTime(),
                 entity.getMenu() == null ? List.of() : entity.getMenu().stream()
                         .map(this::mapToDishDomainEntity)
-                        .collect(Collectors.toList())
+                        .collect(Collectors.toList()),
+                entity.isOpen()
         );
     }
 
@@ -107,6 +108,7 @@ public class RestaurantJpaAdapter implements LoadRestaurantPort, UpdateRestauran
                         .map(this::mapToDishJpaEntity)
                         .collect(Collectors.toSet())
         );
+        entity.setOpen(restaurant.isOpen());
         return entity;
     }
 }

@@ -27,6 +27,11 @@ import kdg.be.prog6.restaurant.port.in.RestockDishCommand;
 import kdg.be.prog6.restaurant.port.in.SetRestaurantOpenUseCase;
 import kdg.be.prog6.restaurant.port.in.SetRestaurantOpenCommand;
 import kdg.be.prog6.restaurant.adapter.in.request.SetRestaurantOpenRequest;
+import kdg.be.prog6.restaurant.port.in.ApplyAllPendingDishChangesUseCase;
+import kdg.be.prog6.restaurant.port.in.ApplyAllPendingDishChangesCommand;
+import kdg.be.prog6.restaurant.port.in.ScheduleDishChangesUseCase;
+import kdg.be.prog6.restaurant.adapter.in.request.ScheduleDishChangesRequest;
+import kdg.be.prog6.restaurant.adapter.in.response.ScheduleDishChangesResponse;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -48,6 +53,7 @@ public class RestaurantController {
     private final OpenRestaurantUseCase openRestaurantUseCase;
     private final FindAllRestaurantsPort findAllRestaurantsPort;
     private final SetRestaurantOpenUseCase setRestaurantOpenUseCase;
+    private final ApplyAllPendingDishChangesUseCase applyAllPendingDishChangesUseCase;
 
     private final AddDishToDraftsUseCase addDishToDraftsUseCase;
     private final UpdateDraftDishUseCase updateDraftDishUseCase;
@@ -55,25 +61,30 @@ public class RestaurantController {
     private final UnpublishDishUseCase unpublishDishUseCase;
     private final MarkDishOutOfStockUseCase markOutOfStockUseCase;
     private final RestockDishUseCase restockDishUseCase;
+    private final ScheduleDishChangesUseCase scheduleDishChangesUseCase;
 
     public RestaurantController(OpenRestaurantUseCase openRestaurantUseCase,
                                 FindAllRestaurantsPort findAllRestaurantsPort,
                                 SetRestaurantOpenUseCase setRestaurantOpenUseCase,
+                                ApplyAllPendingDishChangesUseCase applyAllPendingDishChangesUseCase,
                                 AddDishToDraftsUseCase addDishToDraftsUseCase,
                                 UpdateDraftDishUseCase updateDraftDishUseCase,
                                 PublishDishUseCase publishDishUseCase,
                                 UnpublishDishUseCase unpublishDishUseCase,
                                 MarkDishOutOfStockUseCase markOutOfStockUseCase,
-                                RestockDishUseCase restockDishUseCase) {
+                                RestockDishUseCase restockDishUseCase,
+                                ScheduleDishChangesUseCase scheduleDishChangesUseCase) {
         this.openRestaurantUseCase = openRestaurantUseCase;
         this.findAllRestaurantsPort = findAllRestaurantsPort;
         this.setRestaurantOpenUseCase = setRestaurantOpenUseCase;
+        this.applyAllPendingDishChangesUseCase = applyAllPendingDishChangesUseCase;
         this.addDishToDraftsUseCase = addDishToDraftsUseCase;
         this.updateDraftDishUseCase = updateDraftDishUseCase;
         this.publishDishUseCase = publishDishUseCase;
         this.unpublishDishUseCase = unpublishDishUseCase;
         this.markOutOfStockUseCase = markOutOfStockUseCase;
         this.restockDishUseCase = restockDishUseCase;
+        this.scheduleDishChangesUseCase = scheduleDishChangesUseCase;
     }
 
     @PostMapping("/restaurants")
@@ -102,7 +113,8 @@ public class RestaurantController {
                     restaurant.getUrl(),
                     restaurant.getDefaultPreparationTime(),
                     restaurant.getCuisine(),
-                    restaurant.getOpeningHours()
+                    restaurant.getOpeningHours(),
+                    restaurant.isOpen()
             ));
         } catch (OwnerNotFoundException e) {
             return ResponseEntity.notFound().build();
@@ -121,7 +133,8 @@ public class RestaurantController {
                         restaurant.getUrl(),
                         restaurant.getDefaultPreparationTime(),
                         restaurant.getCuisine(),
-                        restaurant.getOpeningHours()
+                        restaurant.getOpeningHours(),
+                        restaurant.isOpen()
                 ))
                 .collect(Collectors.toList());
 
@@ -149,7 +162,8 @@ public class RestaurantController {
                     restaurant.getUrl(),
                     restaurant.getDefaultPreparationTime(),
                     restaurant.getCuisine(),
-                    restaurant.getOpeningHours()
+                    restaurant.getOpeningHours(),
+                    restaurant.isOpen()
             ));
         } catch (RestaurantNotFoundException e) {
             return ResponseEntity.notFound().build();
@@ -182,7 +196,8 @@ public class RestaurantController {
                     restaurant.getUrl(),
                     restaurant.getDefaultPreparationTime(),
                     restaurant.getCuisine(),
-                    restaurant.getOpeningHours()
+                    restaurant.getOpeningHours(),
+                    restaurant.isOpen()
             ));
         } catch (RestaurantNotFoundException e) {
             return ResponseEntity.notFound().build();
@@ -207,7 +222,8 @@ public class RestaurantController {
                     restaurant.getUrl(),
                     restaurant.getDefaultPreparationTime(),
                     restaurant.getCuisine(),
-                    restaurant.getOpeningHours()
+                    restaurant.getOpeningHours(),
+                    restaurant.isOpen()
             ));
         } catch (RestaurantNotFoundException e) {
             return ResponseEntity.notFound().build();
@@ -232,7 +248,8 @@ public class RestaurantController {
                     restaurant.getUrl(),
                     restaurant.getDefaultPreparationTime(),
                     restaurant.getCuisine(),
-                    restaurant.getOpeningHours()
+                    restaurant.getOpeningHours(),
+                    restaurant.isOpen()
             ));
         } catch (RestaurantNotFoundException e) {
             return ResponseEntity.notFound().build();
@@ -255,7 +272,8 @@ public class RestaurantController {
                     restaurant.getUrl(),
                     restaurant.getDefaultPreparationTime(),
                     restaurant.getCuisine(),
-                    restaurant.getOpeningHours()
+                    restaurant.getOpeningHours(),
+                    restaurant.isOpen()
             ));
         } catch (RestaurantNotFoundException e) {
             return ResponseEntity.notFound().build();
@@ -278,7 +296,8 @@ public class RestaurantController {
                     restaurant.getUrl(),
                     restaurant.getDefaultPreparationTime(),
                     restaurant.getCuisine(),
-                    restaurant.getOpeningHours()
+                    restaurant.getOpeningHours(),
+                    restaurant.isOpen()
             ));
         } catch (RestaurantNotFoundException e) {
             return ResponseEntity.notFound().build();
@@ -301,7 +320,8 @@ public class RestaurantController {
                     restaurant.getUrl(),
                     restaurant.getDefaultPreparationTime(),
                     restaurant.getCuisine(),
-                    restaurant.getOpeningHours()
+                    restaurant.getOpeningHours(),
+                    restaurant.isOpen()
             ));
         } catch (RestaurantNotFoundException e) {
             return ResponseEntity.notFound().build();
@@ -310,4 +330,54 @@ public class RestaurantController {
         }
     }
 
+    @PostMapping("/restaurants/{restaurantId}/dishes/apply-pending")
+    public ResponseEntity<RestaurantDto> applyAllPendingDishChanges(@PathVariable UUID restaurantId) {
+        ApplyAllPendingDishChangesCommand cmd = new ApplyAllPendingDishChangesCommand(restaurantId);
+        try {
+            Restaurant restaurant = applyAllPendingDishChangesUseCase.applyAllPendingDishChanges(cmd);
+            return ResponseEntity.ok(new RestaurantDto(
+                    restaurant.getRestaurantId().uuid(),
+                    restaurant.getName(),
+                    restaurant.getAddress(),
+                    restaurant.getUrl(),
+                    restaurant.getDefaultPreparationTime(),
+                    restaurant.getCuisine(),
+                    restaurant.getOpeningHours(),
+                    restaurant.isOpen()
+            ));
+        } catch (RestaurantNotFoundException e) {
+            return ResponseEntity.notFound().build();
+        } catch (TooManyPublishedDishesException e) {
+            return ResponseEntity.status(409).build();
+        } catch (Exception e) {
+            return ResponseEntity.status(500).build();
+        }
+    }
+
+    @PostMapping("/restaurants/{restaurantId}/dishes/schedule-changes")
+    public ResponseEntity<ScheduleDishChangesResponse> scheduleDishChanges(@PathVariable UUID restaurantId, @RequestBody ScheduleDishChangesRequest request) {
+        try {
+            var changes = request.changes().stream()
+                    .map(i -> new ScheduleDishChangesUseCase.ChangeItem(i.dishId(), switch (i.action()) {
+                        case PUBLISH -> ScheduleDishChangesUseCase.Action.PUBLISH;
+                        case UNPUBLISH -> ScheduleDishChangesUseCase.Action.UNPUBLISH;
+                    }))
+                    .toList();
+            var cmd = new ScheduleDishChangesUseCase.ScheduleDishChangesCommand(
+                    restaurantId,
+                    request.scheduledAt(),
+                    changes
+            );
+            UUID batchId = scheduleDishChangesUseCase.schedule(cmd);
+            return ResponseEntity.accepted().body(new ScheduleDishChangesResponse(batchId));
+        } catch (RestaurantNotFoundException e) {
+            return ResponseEntity.notFound().build();
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().build();
+        } catch (Exception e) {
+            return ResponseEntity.status(500).build();
+        }
+    }
+
 }
+
