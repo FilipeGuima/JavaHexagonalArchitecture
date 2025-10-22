@@ -11,7 +11,7 @@ public record UpdateDraftDishCommand(
         UUID dishId,
         String name,
         Type type,
-        List<FoodTag> foodTags, // changed from single FoodTag
+        List<FoodTag> foodTags,
         String description,
         BigDecimal price,
         String picture

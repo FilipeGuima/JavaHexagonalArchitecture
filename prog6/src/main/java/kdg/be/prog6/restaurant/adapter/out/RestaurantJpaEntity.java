@@ -28,6 +28,8 @@ public class RestaurantJpaEntity {
 
     private Duration defaultPreparationTime;
 
+    private boolean open;
+
     public String getAddress() {
         return address;
     }
@@ -91,4 +93,7 @@ public class RestaurantJpaEntity {
     public void setMenu(Set<DishJpaEntity> menu) {
         this.menu = menu;
     }
+
+    public boolean isOpen() { return open; }
+    public void setOpen(boolean open) { this.open = open; }
 }

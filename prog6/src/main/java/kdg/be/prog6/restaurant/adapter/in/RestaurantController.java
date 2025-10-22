@@ -18,6 +18,15 @@ import kdg.be.prog6.restaurant.port.in.UpdateDraftDishUseCase;
 import kdg.be.prog6.restaurant.port.in.UpdateDraftDishCommand;
 import kdg.be.prog6.restaurant.port.in.PublishDishUseCase;
 import kdg.be.prog6.restaurant.port.in.PublishDishCommand;
+import kdg.be.prog6.restaurant.port.in.UnpublishDishUseCase;
+import kdg.be.prog6.restaurant.port.in.UnpublishDishCommand;
+import kdg.be.prog6.restaurant.port.in.MarkDishOutOfStockUseCase;
+import kdg.be.prog6.restaurant.port.in.MarkDishOutOfStockCommand;
+import kdg.be.prog6.restaurant.port.in.RestockDishUseCase;
+import kdg.be.prog6.restaurant.port.in.RestockDishCommand;
+import kdg.be.prog6.restaurant.port.in.SetRestaurantOpenUseCase;
+import kdg.be.prog6.restaurant.port.in.SetRestaurantOpenCommand;
+import kdg.be.prog6.restaurant.adapter.in.request.SetRestaurantOpenRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -38,21 +47,33 @@ public class RestaurantController {
 
     private final OpenRestaurantUseCase openRestaurantUseCase;
     private final FindAllRestaurantsPort findAllRestaurantsPort;
+    private final SetRestaurantOpenUseCase setRestaurantOpenUseCase;
 
     private final AddDishToDraftsUseCase addDishToDraftsUseCase;
     private final UpdateDraftDishUseCase updateDraftDishUseCase;
     private final PublishDishUseCase publishDishUseCase;
+    private final UnpublishDishUseCase unpublishDishUseCase;
+    private final MarkDishOutOfStockUseCase markOutOfStockUseCase;
+    private final RestockDishUseCase restockDishUseCase;
 
     public RestaurantController(OpenRestaurantUseCase openRestaurantUseCase,
                                 FindAllRestaurantsPort findAllRestaurantsPort,
+                                SetRestaurantOpenUseCase setRestaurantOpenUseCase,
                                 AddDishToDraftsUseCase addDishToDraftsUseCase,
                                 UpdateDraftDishUseCase updateDraftDishUseCase,
-                                PublishDishUseCase publishDishUseCase) {
+                                PublishDishUseCase publishDishUseCase,
+                                UnpublishDishUseCase unpublishDishUseCase,
+                                MarkDishOutOfStockUseCase markOutOfStockUseCase,
+                                RestockDishUseCase restockDishUseCase) {
         this.openRestaurantUseCase = openRestaurantUseCase;
         this.findAllRestaurantsPort = findAllRestaurantsPort;
+        this.setRestaurantOpenUseCase = setRestaurantOpenUseCase;
         this.addDishToDraftsUseCase = addDishToDraftsUseCase;
         this.updateDraftDishUseCase = updateDraftDishUseCase;
         this.publishDishUseCase = publishDishUseCase;
+        this.unpublishDishUseCase = unpublishDishUseCase;
+        this.markOutOfStockUseCase = markOutOfStockUseCase;
+        this.restockDishUseCase = restockDishUseCase;
     }
 
     @PostMapping("/restaurants")
@@ -194,6 +215,96 @@ public class RestaurantController {
             return ResponseEntity.status(409).build();
         } catch (IllegalStateException e) {
             return ResponseEntity.status(400).build();
+        } catch (Exception e) {
+            return ResponseEntity.status(500).build();
+        }
+    }
+
+    @PostMapping("/restaurants/{restaurantId}/dishes/{dishId}/unpublish")
+    public ResponseEntity<RestaurantDto> unpublishDish(@PathVariable UUID restaurantId, @PathVariable UUID dishId) {
+        UnpublishDishCommand cmd = new UnpublishDishCommand(restaurantId, dishId);
+        try {
+            Restaurant restaurant = unpublishDishUseCase.unpublishDish(cmd);
+            return ResponseEntity.ok(new RestaurantDto(
+                    restaurant.getRestaurantId().uuid(),
+                    restaurant.getName(),
+                    restaurant.getAddress(),
+                    restaurant.getUrl(),
+                    restaurant.getDefaultPreparationTime(),
+                    restaurant.getCuisine(),
+                    restaurant.getOpeningHours()
+            ));
+        } catch (RestaurantNotFoundException e) {
+            return ResponseEntity.notFound().build();
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(400).build();
+        } catch (Exception e) {
+            return ResponseEntity.status(500).build();
+        }
+    }
+
+    @PostMapping("/restaurants/{restaurantId}/dishes/{dishId}/out-of-stock")
+    public ResponseEntity<RestaurantDto> markOutOfStock(@PathVariable UUID restaurantId, @PathVariable UUID dishId) {
+        MarkDishOutOfStockCommand cmd = new MarkDishOutOfStockCommand(restaurantId, dishId);
+        try {
+            Restaurant restaurant = markOutOfStockUseCase.markOutOfStock(cmd);
+            return ResponseEntity.ok(new RestaurantDto(
+                    restaurant.getRestaurantId().uuid(),
+                    restaurant.getName(),
+                    restaurant.getAddress(),
+                    restaurant.getUrl(),
+                    restaurant.getDefaultPreparationTime(),
+                    restaurant.getCuisine(),
+                    restaurant.getOpeningHours()
+            ));
+        } catch (RestaurantNotFoundException e) {
+            return ResponseEntity.notFound().build();
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(400).build();
+        } catch (Exception e) {
+            return ResponseEntity.status(500).build();
+        }
+    }
+
+    @PostMapping("/restaurants/{restaurantId}/dishes/{dishId}/restock")
+    public ResponseEntity<RestaurantDto> restockDish(@PathVariable UUID restaurantId, @PathVariable UUID dishId) {
+        RestockDishCommand cmd = new RestockDishCommand(restaurantId, dishId);
+        try {
+            Restaurant restaurant = restockDishUseCase.restockDish(cmd);
+            return ResponseEntity.ok(new RestaurantDto(
+                    restaurant.getRestaurantId().uuid(),
+                    restaurant.getName(),
+                    restaurant.getAddress(),
+                    restaurant.getUrl(),
+                    restaurant.getDefaultPreparationTime(),
+                    restaurant.getCuisine(),
+                    restaurant.getOpeningHours()
+            ));
+        } catch (RestaurantNotFoundException e) {
+            return ResponseEntity.notFound().build();
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(400).build();
+        } catch (Exception e) {
+            return ResponseEntity.status(500).build();
+        }
+    }
+
+    @PostMapping("/restaurants/{restaurantId}/open")
+    public ResponseEntity<RestaurantDto> setRestaurantOpen(@PathVariable UUID restaurantId, @RequestBody SetRestaurantOpenRequest request) {
+        SetRestaurantOpenCommand cmd = new SetRestaurantOpenCommand(restaurantId, request.open());
+        try {
+            Restaurant restaurant = setRestaurantOpenUseCase.setRestaurantOpen(cmd);
+            return ResponseEntity.ok(new RestaurantDto(
+                    restaurant.getRestaurantId().uuid(),
+                    restaurant.getName(),
+                    restaurant.getAddress(),
+                    restaurant.getUrl(),
+                    restaurant.getDefaultPreparationTime(),
+                    restaurant.getCuisine(),
+                    restaurant.getOpeningHours()
+            ));
+        } catch (RestaurantNotFoundException e) {
+            return ResponseEntity.notFound().build();
         } catch (Exception e) {
             return ResponseEntity.status(500).build();
         }

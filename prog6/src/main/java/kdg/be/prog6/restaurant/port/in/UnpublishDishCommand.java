@@ -1,0 +1,10 @@
+package kdg.be.prog6.restaurant.port.in;
+
+import java.util.UUID;
+
+public record UnpublishDishCommand(
+        UUID restaurantId,
+        UUID dishId
+) {
+}
+

@@ -27,6 +27,8 @@ public class Restaurant {
 
     private List<Dish> menu = new ArrayList<>();
 
+    private boolean open;
+
     private final List<DomainEvent> domainEvents = new ArrayList<>();
 
     public Restaurant(UUID ownerId, String address, Cuisine cuisine, String name, String url, Map<DayOfWeek, TimeRange> openingHours, Duration defaultPreparationTime) {        this.restaurantId = RestaurantId.create();
@@ -38,13 +40,15 @@ public class Restaurant {
         this.openingHours = openingHours;
         this.defaultPreparationTime = defaultPreparationTime;
 
+        this.open = true;
+
         this.domainEvents.add(new RestaurantOpenedEvent(
                 this.ownerId, this.restaurantId.uuid(), this.name,
                 this.openingHours
         ));
     }
 
-    public Restaurant(RestaurantId restaurantId, UUID ownerId, String name, String address, String url, Cuisine cuisine, Map<DayOfWeek, TimeRange> openingHours, Duration defaultPreparationTime, List<Dish> menu) {
+    public Restaurant(RestaurantId restaurantId, UUID ownerId, String name, String address, String url, Cuisine cuisine, Map<DayOfWeek, TimeRange> openingHours, Duration defaultPreparationTime, List<Dish> menu, boolean open) {
         this.restaurantId = restaurantId;
         this.ownerId = ownerId;
         this.name = name;
@@ -54,6 +58,7 @@ public class Restaurant {
         this.openingHours = openingHours;
         this.defaultPreparationTime = defaultPreparationTime;
         this.menu = menu;
+        this.open = open;
     }
 
     public void addDishToMenu(Dish newDish) {
@@ -113,6 +118,77 @@ public class Restaurant {
         // TODO: Publish a DishPublishedEvent
     }
 
+    public void unpublishDish(DishId dishIdToUnpublish) {
+        Dish dish = this.menu.stream()
+                .filter(d -> d.getDishId().equals(dishIdToUnpublish))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("Dish with ID " + dishIdToUnpublish.uuid() + " not found in menu."));
+
+        if (dish.getStatus() != DishStatus.PUBLISHED) {
+            return;
+        }
+
+        dish.setStatus(DishStatus.DRAFT);
+
+        // TODO: Publish a DishUnpublishedEvent
+    }
+
+    public void markOutOfStock(DishId dishId) {
+        Dish dish = this.menu.stream()
+                .filter(d -> d.getDishId().equals(dishId))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("Dish with ID " + dishId.uuid() + " not found in menu."));
+
+        if (dish.getStatus() == DishStatus.OUT_OF_STOCK) {
+            return;
+        }
+
+        dish.setStatus(DishStatus.OUT_OF_STOCK);
+
+        // TODO: Publish a DishOutOfStockEvent
+    }
+
+    public void markBackInStock(DishId dishId) {
+        Dish dish = this.menu.stream()
+                .filter(d -> d.getDishId().equals(dishId))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("Dish with ID " + dishId.uuid() + " not found in menu."));
+
+        if (dish.getStatus() != DishStatus.OUT_OF_STOCK) {
+            return;
+        }
+
+        long currentlyPublishedCount = this.menu.stream()
+                .filter(d -> d.getStatus() == DishStatus.PUBLISHED)
+                .count();
+
+        if (currentlyPublishedCount >= MAX_PUBLISHED_DISHES) {
+            throw new TooManyPublishedDishesException("Cannot mark back in stock. A restaurant can have at most " + MAX_PUBLISHED_DISHES + " published dishes.");
+        }
+
+        dish.setStatus(DishStatus.PUBLISHED);
+
+        // TODO: Publish a DishBackInStockEvent (or DishRestockedEvent)
+    }
+
+    public void restockDish(DishId dishId) {
+        this.markBackInStock(dishId);
+    }
+
+    public void openRestaurant() {
+        if (this.open) return;
+        this.open = true;
+        // TODO: event
+    }
+
+    public void closeRestaurant() {
+        if (!this.open) return;
+        this.open = false;
+        // TODO: event
+    }
+
+    public boolean isOpen() { return open; }
+
     public Map<DayOfWeek, TimeRange> getOpeningHours() { return openingHours; }
     public Duration getDefaultPreparationTime() { return defaultPreparationTime; }
     public RestaurantId getRestaurantId() { return restaurantId; }
@@ -121,7 +197,7 @@ public class Restaurant {
     public List<DomainEvent> getDomainEvents() { return domainEvents; }
     public String getName() { return name; }
     public String getUrl() { return url; }
-    public List<Dish> getMenu() { return menu; } // New getter
+    public List<Dish> getMenu() { return menu; }
 
     @Override
     public String toString() {
@@ -134,6 +210,7 @@ public class Restaurant {
                 ", openingHours=" + getOpeningHours() +
                 ", domainEvents=" + getDomainEvents() +
                 ", menuSize=" + (menu != null ? menu.size() : 0) +
+                ", open=" + isOpen() +
                 '}';
     }
 }
