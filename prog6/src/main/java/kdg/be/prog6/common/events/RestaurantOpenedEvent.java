@@ -19,8 +19,4 @@ public record RestaurantOpenedEvent(
         this(LocalDateTime.now(), ownerId, restaurantId, restaurantName, openingHours);
     }
 
-    @Override
-    public LocalDateTime eventPit() {
-        return eventPit;
-    }
 }

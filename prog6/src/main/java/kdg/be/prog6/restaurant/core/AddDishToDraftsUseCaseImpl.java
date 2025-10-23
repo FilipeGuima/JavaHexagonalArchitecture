@@ -8,6 +8,8 @@ import kdg.be.prog6.restaurant.port.in.AddDishToDraftsCommand;
 import kdg.be.prog6.restaurant.port.in.AddDishToDraftsUseCase;
 import kdg.be.prog6.restaurant.port.out.LoadRestaurantPort;
 import kdg.be.prog6.restaurant.port.out.UpdateRestaurantPort;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,6 +17,8 @@ import java.util.List;
 
 @Service
 public class AddDishToDraftsUseCaseImpl implements AddDishToDraftsUseCase {
+
+    private final Logger logger = LoggerFactory.getLogger(AddDishToDraftsUseCaseImpl.class);
 
     private final LoadRestaurantPort loadRestaurantPort;
     private final List<UpdateRestaurantPort> updateRestaurantPorts;
@@ -43,6 +47,8 @@ public class AddDishToDraftsUseCaseImpl implements AddDishToDraftsUseCase {
         restaurant.addDishToMenu(newDish);
 
         updateRestaurantPorts.forEach(port -> port.update(restaurant));
+
+        logger.info("Added draft dish '{}' to restaurant {}", newDish.getDishName(), restaurant.getRestaurantId().uuid());
 
         return restaurant;
     }

@@ -10,6 +10,8 @@ import kdg.be.prog6.restaurant.port.in.UpdateDraftDishCommand;
 import kdg.be.prog6.restaurant.port.in.UpdateDraftDishUseCase;
 import kdg.be.prog6.restaurant.port.out.LoadRestaurantPort;
 import kdg.be.prog6.restaurant.port.out.UpdateRestaurantPort;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,6 +19,8 @@ import java.util.List;
 
 @Service
 public class UpdateDraftDishUseCaseImpl implements UpdateDraftDishUseCase {
+
+    private final Logger logger = LoggerFactory.getLogger(UpdateDraftDishUseCaseImpl.class);
 
     private final LoadRestaurantPort loadRestaurantPort;
     private final List<UpdateRestaurantPort> updateRestaurantPorts;
@@ -46,9 +50,11 @@ public class UpdateDraftDishUseCaseImpl implements UpdateDraftDishUseCase {
                 DishStatus.DRAFT
         );
 
+        logger.info("Updating draft dish {} for restaurant {}", command.dishId(), restaurantId.uuid());
         restaurant.updateDraftDish(new DishId(command.dishId()), updatedDish);
 
         updateRestaurantPorts.forEach(port -> port.update(restaurant));
+        logger.info("Updated draft dish '{}' for restaurant {}", updatedDish.getDishName(), restaurantId.uuid());
 
         return restaurant;
     }

@@ -8,6 +8,8 @@ import kdg.be.prog6.restaurant.port.out.ScheduledChangePort.Status;
 import kdg.be.prog6.restaurant.port.out.LoadRestaurantPort;
 import kdg.be.prog6.restaurant.domain.RestaurantId;
 import kdg.be.prog6.restaurant.domain.exceptions.RestaurantNotFoundException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,6 +22,8 @@ import java.util.UUID;
 
 @Service
 public class ScheduleDishChangesUseCaseImpl implements ScheduleDishChangesUseCase {
+
+    private final Logger logger = LoggerFactory.getLogger(ScheduleDishChangesUseCaseImpl.class);
 
     private final ScheduledChangePort scheduledChangePort;
     private final LoadRestaurantPort loadRestaurantPort;
@@ -57,6 +61,8 @@ public class ScheduleDishChangesUseCaseImpl implements ScheduleDishChangesUseCas
             }
         }
 
+        logger.info("Scheduling {} change(s) for restaurant {} at {}", command.changes().size(), restaurantId.uuid(), command.scheduledAt());
+
         List<Change> changes = new ArrayList<>();
         for (var c : command.changes()) {
             changes.add(new Change(c.dishId(), switch (c.action()) {
@@ -72,6 +78,8 @@ public class ScheduleDishChangesUseCaseImpl implements ScheduleDishChangesUseCas
                 changes,
                 Status.PENDING
         );
-        return scheduledChangePort.store(batch);
+        UUID batchId = scheduledChangePort.store(batch);
+        logger.info("Scheduled batch {} for restaurant {} with {} change(s) at {}", batchId, restaurantId.uuid(), changes.size(), command.scheduledAt());
+        return batchId;
     }
 }
