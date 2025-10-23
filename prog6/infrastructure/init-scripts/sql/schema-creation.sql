@@ -32,3 +32,22 @@ CREATE TABLE IF NOT EXISTS restaurant.restaurant_menu (
                                                           status VARCHAR(255),
                                                           FOREIGN KEY (restaurant_id) REFERENCES restaurant.restaurant(id)
 );
+
+CREATE TABLE IF NOT EXISTS  restaurant.scheduled_change_batch (
+                                                   id UUID PRIMARY KEY,
+                                                   restaurant_id UUID NOT NULL,
+                                                   scheduled_at TIMESTAMPTZ NOT NULL,
+                                                   status VARCHAR(255) NOT NULL,
+                                                   applied_at TIMESTAMP,
+                                                   error_message VARCHAR(2000)
+);
+
+CREATE TABLE IF NOT EXISTS restaurant.scheduled_change_item (
+                                                  id UUID PRIMARY KEY,
+                                                  batch_id UUID NOT NULL,
+                                                  dish_id UUID NOT NULL,
+                                                  action VARCHAR(255) NOT NULL,
+                                                  CONSTRAINT fk_batch
+                                                      FOREIGN KEY(batch_id)
+                                                          REFERENCES restaurant.scheduled_change_batch(id)
+);

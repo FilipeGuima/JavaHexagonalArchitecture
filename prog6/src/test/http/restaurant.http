@@ -1,8 +1,8 @@
-### Variables
+
 @ownerId = 123e4567-e89b-12d3-a456-426614174000
 
-### Create a new restaurant
-# @name openRestaurant
+
+# openRestaurant
 POST http://localhost:8080/restaurants
 Content-Type: application/json
 
@@ -21,15 +21,12 @@ Content-Type: application/json
 }
 
 ###
-### Find all restaurants
 # @name findAllRestaurants
 GET http://localhost:8080/restaurants
 Accept: application/json
 
-###
 
-### Create a new restaurant with an INVALID owner
-# @name openRestaurantInvalidOwner
+# openRestaurantInvalidOwner
 POST http://localhost:8080/restaurants
 Content-Type: application/json
 
@@ -52,17 +49,17 @@ POST http://localhost:8080/restaurants/4d4711fe-299e-41be-9518-d00bb813150f/dish
 Content-Type: application/json
 
 {
-  "name": "TESTING",
+  "name": "TESTING_SCHEDULE",
   "type": "MAIN",
-  "foodTags": ["VEGAN"],
-  "description": "A new dish to be updated",
+  "foodTags": ["VEGETARIAN"],
+  "description": "SCHEDULE?",
   "price": 13.99,
   "picture": "http://example.com/newdish.jpg"
 }
 
 
-### Update a draft dish
-# @name updateDraftDish
+###
+updateDraftDish
 PUT http://localhost:8080/restaurants/4d4711fe-299e-41be-9518-d00bb813150f/dishes/12b88924-cded-4147-9faa-1b6bd7465b72
 Content-Type: application/json
 
@@ -75,33 +72,28 @@ Content-Type: application/json
   "picture": "http://example.com/dish.jpg"
 }
 
-### Publish a specific dish
-# @name publishSpecificDish
+### Publish dish
 POST http://localhost:8080/restaurants/4d4711fe-299e-41be-9518-d00bb813150f/dishes/12b88924-cded-4147-9faa-1b6bd7465b72/publish
 Content-Type: application/json
 
-### Unpublish a specific dish
+### Unpublish a dish
 # @name unpublishSpecificDish
 POST http://localhost:8080/restaurants/4d4711fe-299e-41be-9518-d00bb813150f/dishes/12b88924-cded-4147-9faa-1b6bd7465b72/unpublish
 Content-Type: application/json
 
-### Apply all pending (draft) dish changes
-# @name applyAllPendingChanges
+### Apply all draft changes
 POST http://localhost:8080/restaurants/4d4711fe-299e-41be-9518-d00bb813150f/dishes/apply-pending
 Content-Type: application/json
 
 ### Mark a dish as out of stock
-# @name markOutOfStock
 POST http://localhost:8080/restaurants/4d4711fe-299e-41be-9518-d00bb813150f/dishes/12b88924-cded-4147-9faa-1b6bd7465b72/out-of-stock
 Content-Type: application/json
 
-### Restock a dish (mark back in stock)
-# @name restockDish
+### Restock a dish
 POST http://localhost:8080/restaurants/4d4711fe-299e-41be-9518-d00bb813150f/dishes/12b88924-cded-4147-9faa-1b6bd7465b72/restock
 Content-Type: application/json
 
-### Manually CLOSE the restaurant
-# @name setRestaurantClosed
+###  CLOSE the restaurant
 POST http://localhost:8080/restaurants/4d4711fe-299e-41be-9518-d00bb813150f/open
 Content-Type: application/json
 
@@ -109,12 +101,83 @@ Content-Type: application/json
   "open": false
 }
 
-###
+
 ### Manually OPEN the restaurant
-# @name setRestaurantOpen
 POST http://localhost:8080/restaurants/4d4711fe-299e-41be-9518-d00bb813150f/open
 Content-Type: application/json
 
 {
   "open": true
+}
+
+
+### --------------------------------------------------
+
+@restaurantId = 4d4711fe-299e-41be-9518-d00bb813150f
+@dishIdToSchedule = 12b88924-cded-4147-9faa-1b6bd7465b72
+@anotherDishId = 8d261066-2bd1-4eec-b3d8-404ca36b1a0e
+
+
+
+### Schedule a dish
+POST http://localhost:8080/restaurants/{{restaurantId}}/dishes/schedule-changes
+Content-Type: application/json
+
+{
+  "scheduledAt": "2025-10-23T13:50:00Z",
+  "changes": [
+    {
+      "dishId": "{{dishIdToSchedule}}",
+      "action": "PUBLISH"
+    }
+  ]
+}
+
+
+### Schedule a dish to be UNPUBLISHED
+POST http://localhost:8080/restaurants/{{restaurantId}}/dishes/schedule-changes
+Content-Type: application/json
+
+{
+  "scheduledAt": "2025-10-23T13:55:00Z",
+  "changes": [
+    {
+      "dishId": "{{dishIdToSchedule}}",
+      "action": "UNPUBLISH"
+    }
+  ]
+}
+
+### Schedule a batch
+POST http://localhost:8080/restaurants/{{restaurantId}}/dishes/schedule-changes
+Content-Type: application/json
+
+{
+  "scheduledAt": "2025-10-23T14:04:00Z",
+  "changes": [
+    {
+      "dishId": "{{dishIdToSchedule}}",
+      "action": "UNPUBLISH"
+    },
+    {
+      "dishId": "{{anotherDishId}}",
+      "action": "UNPUBLISH"
+    }
+  ]
+}
+
+
+
+### Schedule a change with a bad id
+POST http://localhost:8080/restaurants/{{restaurantId}}/dishes/schedule-changes
+Content-Type: application/json
+
+{
+  "scheduledAt": "{{$datetime "iso8601" "PT-30S"}}",
+  "changes": [
+    {
+      "dishId": "00000000-0000-0000-0000-000000000000",
+      "action": "PUBLISH"
+    }
+  ]
 }
