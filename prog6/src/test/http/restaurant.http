@@ -64,7 +64,7 @@ PUT http://localhost:8080/restaurants/4d4711fe-299e-41be-9518-d00bb813150f/dishe
 Content-Type: application/json
 
 {
-  "name": "Updated Dish Naa",
+  "name": "sasasasa Dish Naa",
   "type": "STARTER",
   "foodTags": ["VEGETARIAN", "LACTOSE"],
   "description": "A tasty update",

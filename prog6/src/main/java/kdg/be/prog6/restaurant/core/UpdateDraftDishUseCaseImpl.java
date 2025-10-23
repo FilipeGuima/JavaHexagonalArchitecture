@@ -5,7 +5,6 @@ import kdg.be.prog6.restaurant.domain.DishId;
 import kdg.be.prog6.restaurant.domain.DishStatus;
 import kdg.be.prog6.restaurant.domain.Restaurant;
 import kdg.be.prog6.restaurant.domain.RestaurantId;
-import kdg.be.prog6.restaurant.domain.exceptions.DishNameNotUniqueException;
 import kdg.be.prog6.restaurant.domain.exceptions.RestaurantNotFoundException;
 import kdg.be.prog6.restaurant.port.in.UpdateDraftDishCommand;
 import kdg.be.prog6.restaurant.port.in.UpdateDraftDishUseCase;
@@ -30,7 +29,7 @@ public class UpdateDraftDishUseCaseImpl implements UpdateDraftDishUseCase {
     @Override
     @Transactional
     public Restaurant updateDraftDish(UpdateDraftDishCommand command)
-            throws RestaurantNotFoundException, DishNameNotUniqueException, IllegalStateException {
+            throws RestaurantNotFoundException{
 
         RestaurantId restaurantId = RestaurantId.of(command.restaurantId());
         Restaurant restaurant = loadRestaurantPort.loadById(restaurantId)
@@ -47,12 +46,7 @@ public class UpdateDraftDishUseCaseImpl implements UpdateDraftDishUseCase {
                 DishStatus.DRAFT
         );
 
-        try {
-            restaurant.updateDraftDish(new DishId(command.dishId()), updatedDish);
-        } catch (IllegalStateException e) {
-            //dishnamenotuniqueexception
-            throw e;
-        }
+        restaurant.updateDraftDish(new DishId(command.dishId()), updatedDish);
 
         updateRestaurantPorts.forEach(port -> port.update(restaurant));
 

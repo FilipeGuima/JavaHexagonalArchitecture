@@ -27,7 +27,6 @@ public class AddDishToDraftsUseCaseImpl implements AddDishToDraftsUseCase {
     @Override
     @Transactional
     public Restaurant addDishToDrafts(AddDishToDraftsCommand command) throws RestaurantNotFoundException {
-        // TODO: a LoadRestaurantPort.loadById(RestaurantId) method
         RestaurantId restaurantId = RestaurantId.of(command.restaurantId());
         Restaurant restaurant = loadRestaurantPort.loadById(restaurantId)
                 .orElseThrow(() -> RestaurantId.notFound(restaurantId));

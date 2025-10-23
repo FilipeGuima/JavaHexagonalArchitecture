@@ -5,6 +5,14 @@ import kdg.be.prog6.common.events.RestaurantOpenedEvent;
 import kdg.be.prog6.common.TimeRange;
 import kdg.be.prog6.restaurant.domain.exceptions.DishNameNotUniqueException;
 import kdg.be.prog6.restaurant.domain.exceptions.TooManyPublishedDishesException;
+import kdg.be.prog6.common.events.DishAddedToDraftsEvent;
+import kdg.be.prog6.common.events.DishDraftUpdatedEvent;
+import kdg.be.prog6.common.events.DishPublishedEvent;
+import kdg.be.prog6.common.events.DishUnpublishedEvent;
+import kdg.be.prog6.common.events.DishOutOfStockEvent;
+import kdg.be.prog6.common.events.DishBackInStockEvent;
+import kdg.be.prog6.common.events.RestaurantClosedEvent;
+import kdg.be.prog6.common.events.RestaurantReopenedEvent;
 
 import java.time.DayOfWeek;
 import java.time.Duration;
@@ -72,7 +80,9 @@ public class Restaurant {
 
         this.menu.add(newDish);
 
-        // TODO: Publish a DishAddedToDraftsEvent
+        this.domainEvents.add(new DishAddedToDraftsEvent(
+                this.restaurantId.uuid(), newDish.getDishId().uuid(), newDish.getDishName()
+        ));
     }
 
     public void updateDraftDish(DishId dishId, Dish updatedDish) {
@@ -95,7 +105,9 @@ public class Restaurant {
         this.menu.remove(existingDish);
         this.menu.add(updatedDish);
 
-        // TODO: Publish a DishDraftUpdatedEvent
+        this.domainEvents.add(new DishDraftUpdatedEvent(
+                this.restaurantId.uuid(), updatedDish.getDishId().uuid(), updatedDish.getDishName()
+        ));
     }
 
     public void publishDish(DishId dishIdToPublish) {
@@ -117,7 +129,9 @@ public class Restaurant {
 
         dish.setStatus(DishStatus.PUBLISHED);
 
-        // TODO: Publish a DishPublishedEvent
+        this.domainEvents.add(new DishPublishedEvent(
+                this.restaurantId.uuid(), dish.getDishId().uuid(), dish.getDishName()
+        ));
     }
 
     public void unpublishDish(DishId dishIdToUnpublish) {
@@ -132,7 +146,9 @@ public class Restaurant {
 
         dish.setStatus(DishStatus.DRAFT);
 
-        // TODO: Publish a DishUnpublishedEvent
+        this.domainEvents.add(new DishUnpublishedEvent(
+                this.restaurantId.uuid(), dish.getDishId().uuid(), dish.getDishName()
+        ));
     }
 
     public void markOutOfStock(DishId dishId) {
@@ -147,7 +163,9 @@ public class Restaurant {
 
         dish.setStatus(DishStatus.OUT_OF_STOCK);
 
-        // TODO: Publish a DishOutOfStockEvent
+        this.domainEvents.add(new DishOutOfStockEvent(
+                this.restaurantId.uuid(), dish.getDishId().uuid(), dish.getDishName()
+        ));
     }
 
     public void markBackInStock(DishId dishId) {
@@ -170,7 +188,9 @@ public class Restaurant {
 
         dish.setStatus(DishStatus.PUBLISHED);
 
-        // TODO: Publish a DishBackInStockEvent (or DishRestockedEvent)
+        this.domainEvents.add(new DishBackInStockEvent(
+                this.restaurantId.uuid(), dish.getDishId().uuid(), dish.getDishName()
+        ));
     }
 
     public void restockDish(DishId dishId) {
@@ -180,13 +200,13 @@ public class Restaurant {
     public void openRestaurant() {
         if (this.open) return;
         this.open = true;
-        // TODO: event
+        this.domainEvents.add(new RestaurantReopenedEvent(this.restaurantId.uuid()));
     }
 
     public void closeRestaurant() {
         if (!this.open) return;
         this.open = false;
-        // TODO: event
+        this.domainEvents.add(new RestaurantClosedEvent(this.restaurantId.uuid()));
     }
 
     public boolean isOpen() { return open; }

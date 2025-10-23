@@ -54,7 +54,6 @@ public class ScheduledChangeProcessor {
         Restaurant restaurant = loadRestaurantPort.loadById(restaurantId)
                 .orElseThrow(() -> RestaurantId.notFound(restaurantId));
 
-        // apply actions in order
         for (var change : batch.changes()) {
             DishId dishId = DishId.of(change.dishId());
             switch (change.action()) {
