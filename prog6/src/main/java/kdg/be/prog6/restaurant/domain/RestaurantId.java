@@ -19,7 +19,7 @@ public record RestaurantId(UUID uuid) {
         );
     }
 
-    public static RestaurantNotFoundException notFoundByOwner(UUID ownerId) {
+    public  RestaurantNotFoundException notFoundByOwner(UUID ownerId) {
         return new RestaurantNotFoundException(
                 String.format("Restaurant for owner %s was not found", ownerId.toString())
         );

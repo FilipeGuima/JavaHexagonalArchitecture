@@ -11,7 +11,7 @@ import java.time.format.DateTimeFormatter;
 
 public class TimeRangeDeserializer extends JsonDeserializer<TimeRange> {
 
-    private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
+    private final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
 
     @Override
     public TimeRange deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {

@@ -12,7 +12,7 @@ import java.util.stream.Collectors;
 @Converter
 public class FoodTagListConverter implements AttributeConverter<List<FoodTag>, String> {
 
-    private static final String SEPARATOR = ",";
+    private final String SEPARATOR = ",";
 
     @Override
     public String convertToDatabaseColumn(List<FoodTag> attribute) {

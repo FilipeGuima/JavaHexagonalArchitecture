@@ -23,7 +23,7 @@ import java.util.UUID;
 
 public class Restaurant {
 
-    private static final int MAX_PUBLISHED_DISHES = 10;
+    private final int MAX_PUBLISHED_DISHES = 10;
 
     private RestaurantId restaurantId;
     private UUID ownerId;

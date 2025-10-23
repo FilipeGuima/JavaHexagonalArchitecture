@@ -20,7 +20,7 @@ public class OpenRestaurantUseCaseImpl implements OpenRestaurantUseCase {
 
     private final List<UpdateRestaurantPort> updateRestaurantPorts;
 
-    private static final UUID VALID_OWNER_ID = OwnerId.DEFAULT_OWNER.uuid();
+    private final UUID VALID_OWNER_ID = OwnerId.DEFAULT_OWNER.uuid();
 
 
     public OpenRestaurantUseCaseImpl(List<UpdateRestaurantPort> updateRestaurantPorts) {

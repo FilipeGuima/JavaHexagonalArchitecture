@@ -9,7 +9,7 @@ import java.time.format.DateTimeFormatter;
 @Converter(autoApply = true)
 public class TimeRangeToStringConverter implements AttributeConverter<TimeRange, String> {
 
-    private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
+    private final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
 
     @Override
     public String convertToDatabaseColumn(TimeRange timeRange) {

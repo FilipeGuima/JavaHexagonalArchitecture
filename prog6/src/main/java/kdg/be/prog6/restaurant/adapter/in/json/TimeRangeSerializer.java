@@ -10,7 +10,7 @@ import java.time.format.DateTimeFormatter;
 
 public class TimeRangeSerializer extends JsonSerializer<TimeRange> {
 
-    private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
+    private final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
 
     @Override
     public void serialize(TimeRange value, JsonGenerator gen, SerializerProvider serializers) throws IOException {
