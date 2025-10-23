@@ -1,7 +1,6 @@
 package kdg.be.prog6.restaurant.adapter.in;
 
 import kdg.be.prog6.common.events.RestaurantOpenedEvent;
-import kdg.be.prog6.restaurant.domain.TimeRange;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.event.EventListener;
@@ -22,9 +21,9 @@ public class RestaurantEventListener {
         log.info("RESTAURANT OPENED EVENT RECEIVED: {}", event);
 
         if (event.openingHours() != null) {
-            event.openingHours().forEach((day, timeRange) -> {
-                log.debug("Opening hours for {} -> {} - {}", day, timeRange.open(), timeRange.close());
-            });
+            event.openingHours().forEach((day, timeRange) ->
+                log.debug("Opening hours for {} -> {} - {}", day, timeRange.open(), timeRange.close())
+            );
             log.info("Projected opening hours for restaurant: {}", event.restaurantId());
         }
     }

@@ -49,7 +49,7 @@ POST http://localhost:8080/restaurants/4d4711fe-299e-41be-9518-d00bb813150f/dish
 Content-Type: application/json
 
 {
-  "name": "TESTING_SCHEDULE",
+  "name": "NEWENWE",
   "type": "MAIN",
   "foodTags": ["VEGETARIAN"],
   "description": "SCHEDULE?",
@@ -59,16 +59,16 @@ Content-Type: application/json
 
 
 ###
-updateDraftDish
+#updateDraftDish
 PUT http://localhost:8080/restaurants/4d4711fe-299e-41be-9518-d00bb813150f/dishes/12b88924-cded-4147-9faa-1b6bd7465b72
 Content-Type: application/json
 
 {
-  "name": "Updated Dish Name",
+  "name": "Updated Dish Naa",
   "type": "STARTER",
   "foodTags": ["VEGETARIAN", "LACTOSE"],
   "description": "A tasty update",
-  "price": 12.50,
+  "price": 13.50,
   "picture": "http://example.com/dish.jpg"
 }
 

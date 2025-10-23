@@ -3,7 +3,7 @@ package kdg.be.prog6.restaurant.adapter.in.json;
 import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.databind.JsonSerializer;
 import com.fasterxml.jackson.databind.SerializerProvider;
-import kdg.be.prog6.restaurant.domain.TimeRange;
+import kdg.be.prog6.common.TimeRange;
 
 import java.io.IOException;
 import java.time.format.DateTimeFormatter;
@@ -22,4 +22,3 @@ public class TimeRangeSerializer extends JsonSerializer<TimeRange> {
         gen.writeString(str);
     }
 }
-

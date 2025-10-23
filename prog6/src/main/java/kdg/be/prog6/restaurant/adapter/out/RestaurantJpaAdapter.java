@@ -3,7 +3,6 @@ package kdg.be.prog6.restaurant.adapter.out;
 import kdg.be.prog6.restaurant.domain.Dish;
 import kdg.be.prog6.restaurant.domain.Restaurant;
 import kdg.be.prog6.restaurant.domain.RestaurantId;
-import kdg.be.prog6.restaurant.domain.TimeRange;
 import kdg.be.prog6.restaurant.domain.OwnerId;
 import kdg.be.prog6.restaurant.port.out.LoadRestaurantPort;
 import kdg.be.prog6.restaurant.port.out.UpdateRestaurantPort;
@@ -55,7 +54,7 @@ public class RestaurantJpaAdapter implements LoadRestaurantPort, UpdateRestauran
                 entity.getOpeningHours() == null ? Map.of() : entity.getOpeningHours().stream()
                         .collect(Collectors.toMap(
                                 OpeningHourJpaEntity::getDay,
-                                h -> new TimeRange(h.getOpen(), h.getClose())
+                                OpeningHourJpaEntity::toTimeRange
                         )),
                 entity.getDefaultPreparationTime(),
                 entity.getMenu() == null ? List.of() : entity.getMenu().stream()

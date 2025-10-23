@@ -1,7 +1,7 @@
 package kdg.be.prog6.restaurant.adapter.in;
 
 import com.fasterxml.jackson.databind.module.SimpleModule;
-import kdg.be.prog6.restaurant.domain.TimeRange;
+import kdg.be.prog6.common.TimeRange;
 import kdg.be.prog6.restaurant.adapter.in.json.TimeRangeDeserializer;
 import kdg.be.prog6.restaurant.adapter.in.json.TimeRangeSerializer;
 import org.springframework.context.annotation.Bean;

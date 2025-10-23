@@ -1,7 +1,7 @@
 package kdg.be.prog6.restaurant.port.in;
 
 import kdg.be.prog6.restaurant.domain.Cuisine;
-import kdg.be.prog6.restaurant.domain.TimeRange;
+import kdg.be.prog6.common.TimeRange;
 
 import java.time.DayOfWeek;
 import java.time.Duration;

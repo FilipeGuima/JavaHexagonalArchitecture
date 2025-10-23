@@ -7,6 +7,7 @@ import jakarta.persistence.Enumerated;
 import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.util.Objects;
+import kdg.be.prog6.common.TimeRange;
 
 @Embeddable
 public class OpeningHourJpaEntity {
@@ -53,6 +54,8 @@ public class OpeningHourJpaEntity {
     public void setClose(LocalTime close) {
         this.close = close;
     }
+
+    public TimeRange toTimeRange() { return new TimeRange(open, close); }
 
     @Override
     public boolean equals(Object o) {

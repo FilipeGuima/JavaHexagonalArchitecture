@@ -4,7 +4,7 @@ import kdg.be.prog6.restaurant.adapter.in.response.RestaurantDto;
 import kdg.be.prog6.restaurant.adapter.in.request.OpenRestaurantRequest;
 import kdg.be.prog6.restaurant.adapter.in.request.UpdateDishRequest;
 import kdg.be.prog6.restaurant.domain.Restaurant;
-import kdg.be.prog6.restaurant.domain.TimeRange;
+import kdg.be.prog6.common.TimeRange;
 import kdg.be.prog6.restaurant.domain.exceptions.OwnerNotFoundException;
 import kdg.be.prog6.restaurant.domain.exceptions.RestaurantNotFoundException;
 import kdg.be.prog6.restaurant.domain.exceptions.DishNameNotUniqueException;
@@ -87,6 +87,19 @@ public class RestaurantController {
         this.scheduleDishChangesUseCase = scheduleDishChangesUseCase;
     }
 
+    private RestaurantDto toDto(Restaurant restaurant) {
+        return new RestaurantDto(
+                restaurant.getRestaurantId().uuid(),
+                restaurant.getName(),
+                restaurant.getAddress(),
+                restaurant.getUrl(),
+                restaurant.getDefaultPreparationTime(),
+                restaurant.getCuisine(),
+                restaurant.getOpeningHours(),
+                restaurant.isOpen()
+        );
+    }
+
     @PostMapping("/restaurants")
     public ResponseEntity<RestaurantDto> openRestaurant(@RequestBody OpenRestaurantRequest request) {
         Map<DayOfWeek, TimeRange> parsedOpeningHours = request.openingHours();
@@ -105,17 +118,7 @@ public class RestaurantController {
 
         try {
             Restaurant restaurant = this.openRestaurantUseCase.openRestaurant(command);
-
-            return ResponseEntity.ok(new RestaurantDto(
-                    restaurant.getRestaurantId().uuid(),
-                    restaurant.getName(),
-                    restaurant.getAddress(),
-                    restaurant.getUrl(),
-                    restaurant.getDefaultPreparationTime(),
-                    restaurant.getCuisine(),
-                    restaurant.getOpeningHours(),
-                    restaurant.isOpen()
-            ));
+            return ResponseEntity.ok(toDto(restaurant));
         } catch (OwnerNotFoundException e) {
             return ResponseEntity.notFound().build();
         } catch (Exception e) {
@@ -126,16 +129,7 @@ public class RestaurantController {
     @GetMapping("/restaurants")
     public ResponseEntity<List<RestaurantDto>> findAll() {
         List<RestaurantDto> restaurantDtos = this.findAllRestaurantsPort.findAll().stream()
-                .map(restaurant -> new RestaurantDto(
-                        restaurant.getRestaurantId().uuid(),
-                        restaurant.getName(),
-                        restaurant.getAddress(),
-                        restaurant.getUrl(),
-                        restaurant.getDefaultPreparationTime(),
-                        restaurant.getCuisine(),
-                        restaurant.getOpeningHours(),
-                        restaurant.isOpen()
-                ))
+                .map(this::toDto)
                 .collect(Collectors.toList());
 
         return ResponseEntity.ok(restaurantDtos);
@@ -155,16 +149,7 @@ public class RestaurantController {
 
         try {
             Restaurant restaurant = addDishToDraftsUseCase.addDishToDrafts(cmd);
-            return ResponseEntity.ok(new RestaurantDto(
-                    restaurant.getRestaurantId().uuid(),
-                    restaurant.getName(),
-                    restaurant.getAddress(),
-                    restaurant.getUrl(),
-                    restaurant.getDefaultPreparationTime(),
-                    restaurant.getCuisine(),
-                    restaurant.getOpeningHours(),
-                    restaurant.isOpen()
-            ));
+            return ResponseEntity.ok(toDto(restaurant));
         } catch (RestaurantNotFoundException e) {
             return ResponseEntity.notFound().build();
         } catch (DishNameNotUniqueException e) {
@@ -189,16 +174,7 @@ public class RestaurantController {
 
         try {
             Restaurant restaurant = updateDraftDishUseCase.updateDraftDish(cmd);
-            return ResponseEntity.ok(new RestaurantDto(
-                    restaurant.getRestaurantId().uuid(),
-                    restaurant.getName(),
-                    restaurant.getAddress(),
-                    restaurant.getUrl(),
-                    restaurant.getDefaultPreparationTime(),
-                    restaurant.getCuisine(),
-                    restaurant.getOpeningHours(),
-                    restaurant.isOpen()
-            ));
+            return ResponseEntity.ok(toDto(restaurant));
         } catch (RestaurantNotFoundException e) {
             return ResponseEntity.notFound().build();
         } catch (DishNameNotUniqueException e) {
@@ -215,16 +191,7 @@ public class RestaurantController {
         PublishDishCommand cmd = new PublishDishCommand(restaurantId, dishId);
         try {
             Restaurant restaurant = publishDishUseCase.publishDish(cmd);
-            return ResponseEntity.ok(new RestaurantDto(
-                    restaurant.getRestaurantId().uuid(),
-                    restaurant.getName(),
-                    restaurant.getAddress(),
-                    restaurant.getUrl(),
-                    restaurant.getDefaultPreparationTime(),
-                    restaurant.getCuisine(),
-                    restaurant.getOpeningHours(),
-                    restaurant.isOpen()
-            ));
+            return ResponseEntity.ok(toDto(restaurant));
         } catch (RestaurantNotFoundException e) {
             return ResponseEntity.notFound().build();
         } catch (TooManyPublishedDishesException e) {
@@ -241,16 +208,7 @@ public class RestaurantController {
         UnpublishDishCommand cmd = new UnpublishDishCommand(restaurantId, dishId);
         try {
             Restaurant restaurant = unpublishDishUseCase.unpublishDish(cmd);
-            return ResponseEntity.ok(new RestaurantDto(
-                    restaurant.getRestaurantId().uuid(),
-                    restaurant.getName(),
-                    restaurant.getAddress(),
-                    restaurant.getUrl(),
-                    restaurant.getDefaultPreparationTime(),
-                    restaurant.getCuisine(),
-                    restaurant.getOpeningHours(),
-                    restaurant.isOpen()
-            ));
+            return ResponseEntity.ok(toDto(restaurant));
         } catch (RestaurantNotFoundException e) {
             return ResponseEntity.notFound().build();
         } catch (IllegalStateException e) {
@@ -265,16 +223,7 @@ public class RestaurantController {
         MarkDishOutOfStockCommand cmd = new MarkDishOutOfStockCommand(restaurantId, dishId);
         try {
             Restaurant restaurant = markOutOfStockUseCase.markOutOfStock(cmd);
-            return ResponseEntity.ok(new RestaurantDto(
-                    restaurant.getRestaurantId().uuid(),
-                    restaurant.getName(),
-                    restaurant.getAddress(),
-                    restaurant.getUrl(),
-                    restaurant.getDefaultPreparationTime(),
-                    restaurant.getCuisine(),
-                    restaurant.getOpeningHours(),
-                    restaurant.isOpen()
-            ));
+            return ResponseEntity.ok(toDto(restaurant));
         } catch (RestaurantNotFoundException e) {
             return ResponseEntity.notFound().build();
         } catch (IllegalStateException e) {
@@ -289,16 +238,7 @@ public class RestaurantController {
         RestockDishCommand cmd = new RestockDishCommand(restaurantId, dishId);
         try {
             Restaurant restaurant = restockDishUseCase.restockDish(cmd);
-            return ResponseEntity.ok(new RestaurantDto(
-                    restaurant.getRestaurantId().uuid(),
-                    restaurant.getName(),
-                    restaurant.getAddress(),
-                    restaurant.getUrl(),
-                    restaurant.getDefaultPreparationTime(),
-                    restaurant.getCuisine(),
-                    restaurant.getOpeningHours(),
-                    restaurant.isOpen()
-            ));
+            return ResponseEntity.ok(toDto(restaurant));
         } catch (RestaurantNotFoundException e) {
             return ResponseEntity.notFound().build();
         } catch (IllegalStateException e) {
@@ -313,16 +253,7 @@ public class RestaurantController {
         SetRestaurantOpenCommand cmd = new SetRestaurantOpenCommand(restaurantId, request.open());
         try {
             Restaurant restaurant = setRestaurantOpenUseCase.setRestaurantOpen(cmd);
-            return ResponseEntity.ok(new RestaurantDto(
-                    restaurant.getRestaurantId().uuid(),
-                    restaurant.getName(),
-                    restaurant.getAddress(),
-                    restaurant.getUrl(),
-                    restaurant.getDefaultPreparationTime(),
-                    restaurant.getCuisine(),
-                    restaurant.getOpeningHours(),
-                    restaurant.isOpen()
-            ));
+            return ResponseEntity.ok(toDto(restaurant));
         } catch (RestaurantNotFoundException e) {
             return ResponseEntity.notFound().build();
         } catch (Exception e) {
@@ -335,16 +266,7 @@ public class RestaurantController {
         ApplyAllPendingDishChangesCommand cmd = new ApplyAllPendingDishChangesCommand(restaurantId);
         try {
             Restaurant restaurant = applyAllPendingDishChangesUseCase.applyAllPendingDishChanges(cmd);
-            return ResponseEntity.ok(new RestaurantDto(
-                    restaurant.getRestaurantId().uuid(),
-                    restaurant.getName(),
-                    restaurant.getAddress(),
-                    restaurant.getUrl(),
-                    restaurant.getDefaultPreparationTime(),
-                    restaurant.getCuisine(),
-                    restaurant.getOpeningHours(),
-                    restaurant.isOpen()
-            ));
+            return ResponseEntity.ok(toDto(restaurant));
         } catch (RestaurantNotFoundException e) {
             return ResponseEntity.notFound().build();
         } catch (TooManyPublishedDishesException e) {
@@ -380,4 +302,3 @@ public class RestaurantController {
     }
 
 }
-

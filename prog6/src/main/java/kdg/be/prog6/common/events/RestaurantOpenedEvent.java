@@ -1,6 +1,6 @@
 package kdg.be.prog6.common.events;
 
-import kdg.be.prog6.restaurant.domain.TimeRange;
+import kdg.be.prog6.common.TimeRange;
 
 import java.time.DayOfWeek;
 import java.time.LocalDateTime;

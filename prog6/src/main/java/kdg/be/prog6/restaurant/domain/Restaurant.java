@@ -2,6 +2,7 @@ package kdg.be.prog6.restaurant.domain;
 
 import kdg.be.prog6.common.events.DomainEvent;
 import kdg.be.prog6.common.events.RestaurantOpenedEvent;
+import kdg.be.prog6.common.TimeRange;
 import kdg.be.prog6.restaurant.domain.exceptions.DishNameNotUniqueException;
 import kdg.be.prog6.restaurant.domain.exceptions.TooManyPublishedDishesException;
 
@@ -31,7 +32,8 @@ public class Restaurant {
 
     private final List<DomainEvent> domainEvents = new ArrayList<>();
 
-    public Restaurant(UUID ownerId, String address, Cuisine cuisine, String name, String url, Map<DayOfWeek, TimeRange> openingHours, Duration defaultPreparationTime) {        this.restaurantId = RestaurantId.create();
+    public Restaurant(UUID ownerId, String address, Cuisine cuisine, String name, String url, Map<DayOfWeek, TimeRange> openingHours, Duration defaultPreparationTime) {
+        this.restaurantId = RestaurantId.create();
         this.ownerId = ownerId;
         this.address = address;
         this.cuisine = cuisine;

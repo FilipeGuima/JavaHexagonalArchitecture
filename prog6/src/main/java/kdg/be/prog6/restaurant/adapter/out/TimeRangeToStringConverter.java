@@ -2,7 +2,7 @@ package kdg.be.prog6.restaurant.adapter.out;
 
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
-import kdg.be.prog6.restaurant.domain.TimeRange;
+import kdg.be.prog6.common.TimeRange;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 
