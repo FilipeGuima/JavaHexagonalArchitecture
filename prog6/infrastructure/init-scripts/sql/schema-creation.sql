@@ -51,3 +51,4 @@ CREATE TABLE IF NOT EXISTS restaurant.scheduled_change_item (
                                                       FOREIGN KEY(batch_id)
                                                           REFERENCES restaurant.scheduled_change_batch(id)
 );
+

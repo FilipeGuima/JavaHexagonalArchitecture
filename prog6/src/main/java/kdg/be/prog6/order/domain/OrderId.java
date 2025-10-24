@@ -3,7 +3,7 @@ package kdg.be.prog6.order.domain;
 import java.util.UUID;
 
 public record OrderId(UUID uuid) {
-    public  OrderId of(UUID uuid) {
+    public static OrderId of(UUID uuid) {
         return new OrderId(uuid);
     }
 
@@ -11,4 +11,3 @@ public record OrderId(UUID uuid) {
         return new OrderId(UUID.randomUUID());
     }
 }
-

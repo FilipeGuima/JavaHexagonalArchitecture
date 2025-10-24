@@ -1,32 +1,86 @@
 package kdg.be.prog6.order.domain;
 
 import kdg.be.prog6.common.Address;
+import kdg.be.prog6.common.Coordinates;
+import kdg.be.prog6.common.events.DomainEvent;
+import kdg.be.prog6.common.events.OrderAcceptedEvent;
+import kdg.be.prog6.common.events.OrderDeliveredEvent;
+import kdg.be.prog6.common.events.OrderInTransitEvent;
+import kdg.be.prog6.common.events.OrderPlacedEvent;
+import kdg.be.prog6.common.events.OrderReadyForPickupEvent;
+import kdg.be.prog6.common.events.OrderRejectedEvent;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 
 
 public class Order {
 
     private final OrderId orderId;
+    private final UUID restaurantId;
+    private final Address pickupAddress;
+    private final Coordinates pickupCoordinates;
     private final Address deliveryAddress;
+    private final Coordinates deliveryCoordinates;
 
     private OrderStatus status;
 
     private final Instant createdAt;
     private Instant updatedAt;
 
-    private Order(OrderId orderId, Address deliveryAddress, OrderStatus status, Instant createdAt, Instant updatedAt) {
+    private final List<DomainEvent> domainEvents = new ArrayList<>();
+
+    private Order(OrderId orderId,
+                  UUID restaurantId,
+                  Address pickupAddress,
+                  Coordinates pickupCoordinates,
+                  Address deliveryAddress,
+                  Coordinates deliveryCoordinates,
+                  OrderStatus status,
+                  Instant createdAt,
+                  Instant updatedAt) {
         this.orderId = Objects.requireNonNull(orderId, "orderId");
+        this.restaurantId = Objects.requireNonNull(restaurantId, "restaurantId");
+        this.pickupAddress = Objects.requireNonNull(pickupAddress, "pickupAddress");
+        this.pickupCoordinates = Objects.requireNonNull(pickupCoordinates, "pickupCoordinates");
         this.deliveryAddress = Objects.requireNonNull(deliveryAddress, "deliveryAddress");
+        this.deliveryCoordinates = Objects.requireNonNull(deliveryCoordinates, "deliveryCoordinates");
         this.status = Objects.requireNonNull(status, "status");
         this.createdAt = Objects.requireNonNull(createdAt, "createdAt");
         this.updatedAt = Objects.requireNonNull(updatedAt, "updatedAt");
     }
 
-    public static Order create(Address deliveryAddress) {
+    public static Order rehydrate(OrderId orderId,
+                                  UUID restaurantId,
+                                  Address pickupAddress,
+                                  Coordinates pickupCoordinates,
+                                  Address deliveryAddress,
+                                  Coordinates deliveryCoordinates,
+                                  OrderStatus status,
+                                  Instant createdAt,
+                                  Instant updatedAt) {
+        return new Order(orderId, restaurantId, pickupAddress, pickupCoordinates, deliveryAddress, deliveryCoordinates, status, createdAt, updatedAt);
+    }
+
+    public static Order create(UUID restaurantId,
+                               Address pickupAddress,
+                               Coordinates pickupCoordinates,
+                               Address deliveryAddress,
+                               Coordinates deliveryCoordinates) {
         Instant now = Instant.now();
-        return new Order(OrderId.create(), deliveryAddress, OrderStatus.PENDING, now, now);
+        Order order = new Order(OrderId.create(), restaurantId, pickupAddress, pickupCoordinates, deliveryAddress, deliveryCoordinates, OrderStatus.PENDING, now, now);
+
+        order.domainEvents.add(new OrderPlacedEvent(
+                order.orderId.uuid(),
+                order.restaurantId,
+                order.deliveryAddress,
+                order.deliveryCoordinates
+        ));
+
+        return order;
     }
 
     private void transitionTo(OrderStatus expectedCurrent, OrderStatus next) {
@@ -37,25 +91,68 @@ public class Order {
         this.updatedAt = Instant.now();
     }
 
-    public void accept() { transitionTo(OrderStatus.PENDING, OrderStatus.ACCEPTED); }
+    public void accept() {
+        transitionTo(OrderStatus.PENDING, OrderStatus.ACCEPTED);
+        this.domainEvents.add(new OrderAcceptedEvent(
+                this.orderId.uuid(),
+                this.restaurantId,
+                this.pickupAddress,
+                this.pickupCoordinates,
+                this.deliveryAddress,
+                this.deliveryCoordinates
+        ));
+    }
 
-    public void markReady() { transitionTo(OrderStatus.ACCEPTED, OrderStatus.READY); }
+    public void markReadyForPickup() {
+        transitionTo(OrderStatus.ACCEPTED, OrderStatus.READY);
+        this.domainEvents.add(new OrderReadyForPickupEvent(
+                this.orderId.uuid(),
+                this.restaurantId
+        ));
+    }
 
-    public void dispatch() { transitionTo(OrderStatus.READY, OrderStatus.IN_TRANSIT); }
+    public void markPickedUp() {
+        transitionTo(OrderStatus.READY, OrderStatus.IN_TRANSIT);
+        this.domainEvents.add(new OrderInTransitEvent(
+                this.orderId.uuid()
+        ));
+    }
 
-    public void deliver() { transitionTo(OrderStatus.IN_TRANSIT, OrderStatus.DELIVERED); }
+    public void markDelivered() {
+        transitionTo(OrderStatus.IN_TRANSIT, OrderStatus.DELIVERED);
+        this.domainEvents.add(new OrderDeliveredEvent(
+                this.orderId.uuid()
+        ));
+    }
+
+    public void reject(String reason) {
+        transitionTo(OrderStatus.PENDING, OrderStatus.REJECTED);
+        this.domainEvents.add(new OrderRejectedEvent(
+                this.orderId.uuid(),
+                reason
+        ));
+    }
 
     public OrderId getOrderId() { return orderId; }
+    public UUID getRestaurantId() { return restaurantId; }
+    public Address getPickupAddress() { return pickupAddress; }
+    public Coordinates getPickupCoordinates() { return pickupCoordinates; }
     public Address getDeliveryAddress() { return deliveryAddress; }
+    public Coordinates getDeliveryCoordinates() { return deliveryCoordinates; }
     public OrderStatus getStatus() { return status; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
+    public List<DomainEvent> getDomainEvents() { return domainEvents; }
 
     @Override
     public String toString() {
         return "Order{" +
                 "orderId=" + orderId +
+                ", restaurantId=" + restaurantId +
+                ", pickupAddress=" + pickupAddress +
+                ", pickupCoordinates=" + pickupCoordinates +
                 ", deliveryAddress=" + deliveryAddress +
+                ", deliveryCoordinates=" + deliveryCoordinates +
                 ", status=" + status +
                 ", createdAt=" + createdAt +
                 ", updatedAt=" + updatedAt +

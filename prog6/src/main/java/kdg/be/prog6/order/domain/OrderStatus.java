@@ -5,6 +5,6 @@ public enum OrderStatus {
     ACCEPTED,
     READY,
     IN_TRANSIT,
-    DELIVERED
+    DELIVERED,
+    REJECTED
 }
-
