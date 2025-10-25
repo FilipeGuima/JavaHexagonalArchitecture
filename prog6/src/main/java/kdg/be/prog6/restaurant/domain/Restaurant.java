@@ -23,7 +23,7 @@ import java.util.UUID;
 
 public class Restaurant {
 
-    private final int MAX_PUBLISHED_DISHES = 10;
+    private static final int MAX_PUBLISHED_DISHES = 10;
 
     private RestaurantId restaurantId;
     private UUID ownerId;
@@ -34,11 +34,12 @@ public class Restaurant {
     private Map<DayOfWeek, TimeRange> openingHours;
     private Duration defaultPreparationTime;
 
+    private final List<DomainEvent> domainEvents = new ArrayList<>();
+
     private List<Dish> menu = new ArrayList<>();
 
     private boolean open;
 
-    private final List<DomainEvent> domainEvents = new ArrayList<>();
 
     public Restaurant(UUID ownerId, String address, Cuisine cuisine, String name, String url, Map<DayOfWeek, TimeRange> openingHours, Duration defaultPreparationTime) {
         this.restaurantId = RestaurantId.create();

@@ -33,7 +33,7 @@ public class Dish {
         this.status = status;
     }
 
-    public  Dish createDraft(String dishName, Type type, List<FoodTag> foodTags, String description, BigDecimal price, String picture) {
+    public static Dish createDraft(String dishName, Type type, List<FoodTag> foodTags, String description, BigDecimal price, String picture) {
         return new Dish(
                 DishId.create(),
                 dishName,
@@ -55,7 +55,7 @@ public class Dish {
     public String getPicture() { return picture; }
     public DishStatus getStatus() { return status; }
 
-    public void setStatus(DishStatus status) {
+    void setStatus(DishStatus status) {
         this.status = status;
     }
 }

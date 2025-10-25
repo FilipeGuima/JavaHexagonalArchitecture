@@ -1,22 +1,19 @@
-
-@ownerId = 123e4567-e89b-12d3-a456-426614174000
-
-
 # openRestaurant
 POST http://localhost:8080/restaurants
+Accept: application/json
 Content-Type: application/json
 
 {
-  "ownerId": "{{ownerId}}",
-  "name": "The Golden Spoon",
-  "fullAddress": "456 Gourmet Ave, Flavor City",
-  "contactEmail": "contact@goldenspoon.com",
+  "ownerId": "123e4567-e89b-12d3-a456-426614174000",
+  "name": "Jays Res'",
+  "fullAddress": "101 JayyVille",
+  "contactEmail": "mrsbub@jaysres.com",
   "pictureUrls": "http://example.com/restaurant.jpg",
-  "defaultPreparationTimeInMinutes": 221,
-  "cuisine": "FRENCH",
+  "defaultPreparationTimeInMinutes": 1,
+  "cuisine": "LEBANESE",
   "openingHours": {
-    "FRIDAY": "18:00-23:00",
-    "SATURDAY": "18:00-23:00"
+    "FRIDAY": "11:00-23:00",
+    "SATURDAY": "11:00-23:00"
   }
 }
 
@@ -27,6 +24,7 @@ Accept: application/json
 
 
 # openRestaurantInvalidOwner
+###
 POST http://localhost:8080/restaurants
 Content-Type: application/json
 
@@ -45,35 +43,35 @@ Content-Type: application/json
 
 ### Post a dish
 
-POST http://localhost:8080/restaurants/4d4711fe-299e-41be-9518-d00bb813150f/dishes
+POST http://localhost:8080/restaurants/59a5be2d-0d16-4057-b150-03c417f22b49/dishes
 Content-Type: application/json
 
 {
-  "name": "NEWENWE",
+  "name": "Fillet le banon",
   "type": "MAIN",
-  "foodTags": ["VEGETARIAN"],
-  "description": "SCHEDULE?",
-  "price": 13.99,
+  "foodTags":[],
+  "description": "A trickle of honey placed upon the gentle fillet spice fillet spice.....",
+  "price": 45.50,
   "picture": "http://example.com/newdish.jpg"
 }
 
 
 ###
 #updateDraftDish
-PUT http://localhost:8080/restaurants/4d4711fe-299e-41be-9518-d00bb813150f/dishes/12b88924-cded-4147-9faa-1b6bd7465b72
+PUT http://localhost:8080/restaurants/59a5be2d-0d16-4057-b150-03c417f22b49/dishes/4c602d6e-aa0c-49ec-9a96-ae745ac05a06
 Content-Type: application/json
 
 {
-  "name": "sasasasa Dish Naa",
+  "name": "Fillet le banon",
   "type": "STARTER",
-  "foodTags": ["VEGETARIAN", "LACTOSE"],
-  "description": "A tasty update",
-  "price": 13.50,
-  "picture": "http://example.com/dish.jpg"
+  "foodTags":[],
+  "description": "A trickle of honey placed upon the gentle fillet spice fillet spice.....",
+  "price": 45.50,
+  "picture": "http://example.com/newdish.jpg"
 }
 
 ### Publish dish
-POST http://localhost:8080/restaurants/4d4711fe-299e-41be-9518-d00bb813150f/dishes/12b88924-cded-4147-9faa-1b6bd7465b72/publish
+POST http://localhost:8080/restaurants/59a5be2d-0d16-4057-b150-03c417f22b49/dishes/4c602d6e-aa0c-49ec-9a96-ae745ac05a06/publish
 Content-Type: application/json
 
 ### Unpublish a dish
