@@ -1,6 +1,5 @@
 package kdg.be.prog6.restaurant.adapter.out;
 
-import kdg.be.prog6.restaurant.adapter.out.ScheduledChangeItemJpaEntity;
 import kdg.be.prog6.restaurant.port.out.ScheduledChangePort;
 import org.springframework.stereotype.Repository;
 
@@ -58,14 +57,14 @@ public class ScheduledChangeJpaAdapter implements ScheduledChangePort {
             case FAILED -> ScheduledChangeBatchJpaEntity.Status.FAILED;
         });
         var items = batch.changes().stream().map(c -> {
-            ScheduledChangeItemJpaEntity item = new ScheduledChangeItemJpaEntity();
-            item.setBatch(entity);
-            item.setDishId(c.dishId());
-            item.setAction(switch (c.action()) {
+            ScheduledChangeItemJpaEntity entityItem = new ScheduledChangeItemJpaEntity();
+            entityItem.setBatch(entity);
+            entityItem.setDishId(c.dishId());
+            entityItem.setAction(switch (c.action()) {
                 case PUBLISH -> ScheduledChangeItemAction.PUBLISH;
                 case UNPUBLISH -> ScheduledChangeItemAction.UNPUBLISH;
             });
-            return item;
+            return entityItem;
         }).collect(Collectors.toList());
         entity.setItems(items);
         return entity;
@@ -92,4 +91,3 @@ public class ScheduledChangeJpaAdapter implements ScheduledChangePort {
         );
     }
 }
-

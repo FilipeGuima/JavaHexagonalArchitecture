@@ -13,6 +13,8 @@ import kdg.be.prog6.common.events.DishOutOfStockEvent;
 import kdg.be.prog6.common.events.DishBackInStockEvent;
 import kdg.be.prog6.common.events.RestaurantClosedEvent;
 import kdg.be.prog6.common.events.RestaurantReopenedEvent;
+import kdg.be.prog6.restaurant.domain.exceptions.DishNotFoundException;
+import kdg.be.prog6.restaurant.domain.exceptions.InvalidDishStatusTransitionException;
 
 import java.time.DayOfWeek;
 import java.time.Duration;
@@ -40,17 +42,24 @@ public class Restaurant {
 
     private boolean open;
 
+    public static Restaurant create(UUID ownerId, String address, Cuisine cuisine, String name, String url, Map<DayOfWeek, TimeRange> openingHours, Duration defaultPreparationTime) {
+        return new Restaurant(ownerId, address, cuisine, name, url, openingHours, defaultPreparationTime);
+    }
 
-    public Restaurant(UUID ownerId, String address, Cuisine cuisine, String name, String url, Map<DayOfWeek, TimeRange> openingHours, Duration defaultPreparationTime) {
+    public static Restaurant rehydrate(RestaurantId restaurantId, UUID ownerId, String name, String address, String url, Cuisine cuisine, Map<DayOfWeek, TimeRange> openingHours, Duration defaultPreparationTime, List<Dish> menu, boolean open) {
+        return new Restaurant(restaurantId, ownerId, name, address, url, cuisine, openingHours, defaultPreparationTime, menu, open);
+    }
+
+    private Restaurant(UUID ownerId, String address, Cuisine cuisine, String name, String url, Map<DayOfWeek, TimeRange> openingHours, Duration defaultPreparationTime) {
         this.restaurantId = RestaurantId.create();
         this.ownerId = ownerId;
-        this.address = address;
-        this.cuisine = cuisine;
         this.name = name;
+        this.address = address;
         this.url = url;
+        this.cuisine = cuisine;
         this.openingHours = openingHours;
         this.defaultPreparationTime = defaultPreparationTime;
-
+        this.menu = new ArrayList<>();
         this.open = true;
 
         this.domainEvents.add(new RestaurantOpenedEvent(
@@ -68,16 +77,14 @@ public class Restaurant {
         this.cuisine = cuisine;
         this.openingHours = openingHours;
         this.defaultPreparationTime = defaultPreparationTime;
-        this.menu = menu;
+        this.menu = menu != null ? menu : new ArrayList<>();
         this.open = open;
     }
 
     public void addDishToMenu(Dish newDish) {
-        boolean nameExists = this.menu.stream()
-                .anyMatch(dish -> dish.getDishName().equalsIgnoreCase(newDish.getDishName()));
-
-        if (nameExists) {
-            throw new DishNameNotUniqueException("A dish with the name '" + newDish.getDishName() + "' already exists.");        }
+        if (this.menu.stream().anyMatch(dish -> dish.getDishName().equalsIgnoreCase(newDish.getDishName()))) {
+            throw new DishNameNotUniqueException("A dish with the name '" + newDish.getDishName() + "' already exists.");
+        }
 
         this.menu.add(newDish);
 
@@ -90,17 +97,18 @@ public class Restaurant {
         Dish existingDish = this.menu.stream()
                 .filter(d -> d.getDishId().equals(dishId))
                 .findFirst()
-                .orElseThrow(() -> new IllegalStateException("Dish with ID " + dishId.uuid() + " not found in menu."));
+                .orElseThrow(() -> new DishNotFoundException("Dish with ID " + dishId.uuid() + " not found in menu."));
 
         if (existingDish.getStatus() != DishStatus.DRAFT) {
-            throw new IllegalStateException("Cannot edit a dish that is not in DRAFT status.");
+            throw new InvalidDishStatusTransitionException("Cannot edit a dish that is not in DRAFT status.");
         }
 
         if (!existingDish.getDishName().equalsIgnoreCase(updatedDish.getDishName())) {
             boolean nameExists = this.menu.stream()
                     .anyMatch(d -> d.getDishName().equalsIgnoreCase(updatedDish.getDishName()));
             if (nameExists) {
-                throw new DishNameNotUniqueException("A dish with the name '" + updatedDish.getDishName() + "' already exists.");            }
+                throw new DishNameNotUniqueException("A dish with the name '" + updatedDish.getDishName() + "' already exists.");
+            }
         }
 
         this.menu.remove(existingDish);
@@ -115,7 +123,7 @@ public class Restaurant {
         Dish dish = this.menu.stream()
                 .filter(d -> d.getDishId().equals(dishIdToPublish))
                 .findFirst()
-                .orElseThrow(() -> new IllegalStateException("Dish with ID " + dishIdToPublish.uuid() + " not found in menu."));
+                .orElseThrow(() -> new DishNotFoundException("Dish with ID " + dishIdToPublish.uuid() + " not found in menu."));
 
         if (dish.getStatus() == DishStatus.PUBLISHED) {
             return;
@@ -126,7 +134,8 @@ public class Restaurant {
                 .count();
 
         if (currentlyPublishedCount >= MAX_PUBLISHED_DISHES) {
-            throw new TooManyPublishedDishesException("Cannot publish dish. A restaurant can have at most " + MAX_PUBLISHED_DISHES + " published dishes.");        }
+            throw new TooManyPublishedDishesException("Cannot publish dish. A restaurant can have at most " + MAX_PUBLISHED_DISHES + " published dishes.");
+        }
 
         dish.setStatus(DishStatus.PUBLISHED);
 
@@ -139,7 +148,7 @@ public class Restaurant {
         Dish dish = this.menu.stream()
                 .filter(d -> d.getDishId().equals(dishIdToUnpublish))
                 .findFirst()
-                .orElseThrow(() -> new IllegalStateException("Dish with ID " + dishIdToUnpublish.uuid() + " not found in menu."));
+                .orElseThrow(() -> new DishNotFoundException("Dish with ID " + dishIdToUnpublish.uuid() + " not found in menu."));
 
         if (dish.getStatus() != DishStatus.PUBLISHED) {
             return;
@@ -156,7 +165,7 @@ public class Restaurant {
         Dish dish = this.menu.stream()
                 .filter(d -> d.getDishId().equals(dishId))
                 .findFirst()
-                .orElseThrow(() -> new IllegalStateException("Dish with ID " + dishId.uuid() + " not found in menu."));
+                .orElseThrow(() -> new DishNotFoundException("Dish with ID " + dishId.uuid() + " not found in menu."));
 
         if (dish.getStatus() == DishStatus.OUT_OF_STOCK) {
             return;
@@ -173,7 +182,7 @@ public class Restaurant {
         Dish dish = this.menu.stream()
                 .filter(d -> d.getDishId().equals(dishId))
                 .findFirst()
-                .orElseThrow(() -> new IllegalStateException("Dish with ID " + dishId.uuid() + " not found in menu."));
+                .orElseThrow(() -> new DishNotFoundException("Dish with ID " + dishId.uuid() + " not found in menu."));
 
         if (dish.getStatus() != DishStatus.OUT_OF_STOCK) {
             return;
@@ -237,3 +246,4 @@ public class Restaurant {
                 '}';
     }
 }
+

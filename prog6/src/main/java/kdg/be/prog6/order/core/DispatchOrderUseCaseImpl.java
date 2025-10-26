@@ -1,6 +1,7 @@
 package kdg.be.prog6.order.core;
 
 import kdg.be.prog6.order.domain.Order;
+import kdg.be.prog6.order.domain.exceptions.OrderNotFoundException;
 import kdg.be.prog6.order.port.in.DispatchOrderCommand;
 import kdg.be.prog6.order.port.in.DispatchOrderUseCase;
 import kdg.be.prog6.order.port.out.LoadOrderPort;
@@ -25,10 +26,9 @@ public class DispatchOrderUseCaseImpl implements DispatchOrderUseCase {
     @Transactional
     public Order dispatch(DispatchOrderCommand command) {
         Order order = loadOrderPort.loadById(command.orderId())
-                .orElseThrow(() -> new IllegalArgumentException("Order not found: " + command.orderId()));
+                .orElseThrow(() -> new OrderNotFoundException("Order not found: " + command.orderId()));
         order.markPickedUp();
         updateOrderPorts.forEach(port -> port.update(order));
         return order;
     }
 }
-

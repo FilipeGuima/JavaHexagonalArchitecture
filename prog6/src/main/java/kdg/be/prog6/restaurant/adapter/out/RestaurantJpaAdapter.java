@@ -44,7 +44,7 @@ public class RestaurantJpaAdapter implements LoadRestaurantPort, UpdateRestauran
     }
 
     private Restaurant mapToRestaurantDomainEntity(RestaurantJpaEntity entity) {
-        return new Restaurant(
+        return Restaurant.rehydrate(
                 RestaurantId.of(entity.getId()),
                 OwnerId.DEFAULT_OWNER.uuid(), // hardcoded
                 entity.getName(),
@@ -64,50 +64,50 @@ public class RestaurantJpaAdapter implements LoadRestaurantPort, UpdateRestauran
         );
     }
 
-    private Dish mapToDishDomainEntity(DishJpaEntity embeddable) {
+    private Dish mapToDishDomainEntity(DishJpaEntity entity) {
         return new Dish(
-                embeddable.getDishId(),
-                embeddable.getDishName(),
-                embeddable.getType(),
-                embeddable.getFoodTags(),
-                embeddable.getDescription(),
-                embeddable.getPrice(),
-                embeddable.getPicture(),
-                embeddable.getStatus()
+                entity.getDishId(),
+                entity.getDishName(),
+                entity.getType(),
+                entity.getFoodTags(),
+                entity.getDescription(),
+                entity.getPrice(),
+                entity.getPicture(),
+                entity.getStatus()
         );
     }
     private DishJpaEntity mapToDishJpaEntity(Dish dish) {
 
-        DishJpaEntity embeddable = new DishJpaEntity();
-        embeddable.setDishId(dish.getDishId());
-        embeddable.setDishName(dish.getDishName());
-        embeddable.setType(dish.getType());
-        embeddable.setFoodTags(dish.getFoodTags());
-        embeddable.setDescription(dish.getDescription());
-        embeddable.setPrice(dish.getPrice());
-        embeddable.setPicture(dish.getPicture());
-        embeddable.setStatus(dish.getStatus());
-        return embeddable;
+        DishJpaEntity entity = new DishJpaEntity();
+        entity.setDishId(dish.getDishId());
+        entity.setDishName(dish.getDishName());
+        entity.setType(dish.getType());
+        entity.setFoodTags(dish.getFoodTags());
+        entity.setDescription(dish.getDescription());
+        entity.setPrice(dish.getPrice());
+        entity.setPicture(dish.getPicture());
+        entity.setStatus(dish.getStatus());
+        return entity;
     }
 
     private RestaurantJpaEntity mapToRestaurantJpaEntity(Restaurant restaurant) {
-        RestaurantJpaEntity entity = new RestaurantJpaEntity();
-        entity.setId(restaurant.getRestaurantId().uuid());
-        entity.setName(restaurant.getName());
-        entity.setAddress(restaurant.getAddress());
-        entity.setUrl(restaurant.getUrl());
-        entity.setCuisine(restaurant.getCuisine());
-        entity.setOpeningHours(restaurant.getOpeningHours() == null ? Set.of() : restaurant.getOpeningHours().entrySet().stream()
+        Set<OpeningHourJpaEntity> openingHours = restaurant.getOpeningHours() == null ? Set.of() : restaurant.getOpeningHours().entrySet().stream()
                 .map(e -> new OpeningHourJpaEntity(e.getKey(), e.getValue().open(), e.getValue().close()))
-                .collect(Collectors.toSet())
+                .collect(Collectors.toSet());
+        Set<DishJpaEntity> menu = restaurant.getMenu() == null ? Set.of() : restaurant.getMenu().stream()
+                .map(this::mapToDishJpaEntity)
+                .collect(Collectors.toSet());
+
+        return new RestaurantJpaEntity(
+                restaurant.getRestaurantId().uuid(),
+                restaurant.getName(),
+                restaurant.getAddress(),
+                restaurant.getUrl(),
+                restaurant.getCuisine(),
+                openingHours,
+                menu,
+                restaurant.getDefaultPreparationTime(),
+                restaurant.isOpen()
         );
-        entity.setDefaultPreparationTime(restaurant.getDefaultPreparationTime());
-        entity.setMenu(
-                restaurant.getMenu() == null ? Set.of() : restaurant.getMenu().stream()
-                        .map(this::mapToDishJpaEntity)
-                        .collect(Collectors.toSet())
-        );
-        entity.setOpen(restaurant.isOpen());
-        return entity;
     }
 }

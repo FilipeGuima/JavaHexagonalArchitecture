@@ -34,7 +34,7 @@ public class OpenRestaurantUseCaseImpl implements OpenRestaurantUseCase {
             throw new OwnerNotFoundException("Owner with ID " + command.ownerId() + " not found.");
         }
 
-        Restaurant restaurant = new Restaurant(
+        Restaurant restaurant = Restaurant.create(
                 command.ownerId(),
                 command.fullAddress(),
                 command.cuisine(),

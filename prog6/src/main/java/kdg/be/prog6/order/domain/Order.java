@@ -9,6 +9,7 @@ import kdg.be.prog6.common.events.OrderInTransitEvent;
 import kdg.be.prog6.common.events.OrderPlacedEvent;
 import kdg.be.prog6.common.events.OrderReadyForPickupEvent;
 import kdg.be.prog6.common.events.OrderRejectedEvent;
+import kdg.be.prog6.order.domain.exceptions.InvalidOrderStatusTransitionException;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -33,7 +34,7 @@ public class Order {
 
     private final List<DomainEvent> domainEvents = new ArrayList<>();
 
-    private Order(OrderId orderId,
+    public Order(OrderId orderId,
                   UUID restaurantId,
                   Address pickupAddress,
                   Coordinates pickupCoordinates,
@@ -51,18 +52,6 @@ public class Order {
         this.status = Objects.requireNonNull(status, "status");
         this.createdAt = Objects.requireNonNull(createdAt, "createdAt");
         this.updatedAt = Objects.requireNonNull(updatedAt, "updatedAt");
-    }
-
-    public static Order rehydrate(OrderId orderId,
-                                  UUID restaurantId,
-                                  Address pickupAddress,
-                                  Coordinates pickupCoordinates,
-                                  Address deliveryAddress,
-                                  Coordinates deliveryCoordinates,
-                                  OrderStatus status,
-                                  Instant createdAt,
-                                  Instant updatedAt) {
-        return new Order(orderId, restaurantId, pickupAddress, pickupCoordinates, deliveryAddress, deliveryCoordinates, status, createdAt, updatedAt);
     }
 
     public static Order create(UUID restaurantId,
@@ -85,7 +74,7 @@ public class Order {
 
     private void transitionTo(OrderStatus expectedCurrent, OrderStatus next) {
         if (this.status != expectedCurrent) {
-            throw new IllegalStateException("Invalid transition: " + this.status + " -> " + next);
+            throw new InvalidOrderStatusTransitionException("Invalid transition: " + this.status + " -> " + next);
         }
         this.status = next;
         this.updatedAt = Instant.now();

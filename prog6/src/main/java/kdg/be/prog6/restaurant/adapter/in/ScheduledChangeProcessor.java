@@ -3,6 +3,7 @@ package kdg.be.prog6.restaurant.adapter.in;
 import kdg.be.prog6.restaurant.domain.DishId;
 import kdg.be.prog6.restaurant.domain.Restaurant;
 import kdg.be.prog6.restaurant.domain.RestaurantId;
+import kdg.be.prog6.restaurant.domain.exceptions.DishNotFoundException;
 import kdg.be.prog6.restaurant.domain.exceptions.RestaurantNotFoundException;
 import kdg.be.prog6.restaurant.domain.exceptions.TooManyPublishedDishesException;
 import kdg.be.prog6.restaurant.port.out.LoadRestaurantPort;
@@ -41,8 +42,11 @@ public class ScheduledChangeProcessor {
             try {
                 applyBatch(batch);
                 scheduledChangePort.markApplied(batch.id(), Instant.now());
-            } catch (Exception e) {
+            } catch (RestaurantNotFoundException | TooManyPublishedDishesException | DishNotFoundException e) {
                 log.warn("Failed to apply scheduled batch {}: {}", batch.id(), e.getMessage());
+                scheduledChangePort.markFailed(batch.id(), e.getMessage());
+            } catch (RuntimeException e) {
+                log.error("Unexpected error applying batch {}", batch.id(), e);
                 scheduledChangePort.markFailed(batch.id(), e.getMessage());
             }
         }
@@ -64,4 +68,3 @@ public class ScheduledChangeProcessor {
         updateRestaurantPorts.forEach(port -> port.update(restaurant));
     }
 }
-

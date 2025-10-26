@@ -30,6 +30,30 @@ public class RestaurantJpaEntity {
 
     private boolean open;
 
+    protected RestaurantJpaEntity() {}
+
+    public RestaurantJpaEntity(
+            UUID id,
+            String name,
+            String address,
+            String url,
+            Cuisine cuisine,
+            Set<OpeningHourJpaEntity> openingHours,
+            Set<DishJpaEntity> menu,
+            Duration defaultPreparationTime,
+            boolean open
+    ) {
+        this.id = id;
+        this.name = name;
+        this.address = address;
+        this.url = url;
+        this.cuisine = cuisine;
+        this.openingHours = openingHours;
+        this.menu = menu;
+        this.defaultPreparationTime = defaultPreparationTime;
+        this.open = open;
+    }
+
     public String getAddress() {
         return address;
     }

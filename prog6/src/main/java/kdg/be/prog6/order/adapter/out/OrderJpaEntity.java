@@ -37,6 +37,50 @@ public class OrderJpaEntity {
     private Instant createdAt;
     private Instant updatedAt;
 
+    protected OrderJpaEntity() {}
+
+    public OrderJpaEntity(
+            UUID id,
+            UUID restaurantId,
+            String pickupStreet,
+            String pickupHouseNumber,
+            String pickupPostalCode,
+            String pickupCity,
+            String pickupCountry,
+            double pickupLat,
+            double pickupLng,
+            String dropoffStreet,
+            String dropoffHouseNumber,
+            String dropoffPostalCode,
+            String dropoffCity,
+            String dropoffCountry,
+            double dropoffLat,
+            double dropoffLng,
+            String status,
+            Instant createdAt,
+            Instant updatedAt
+    ) {
+        this.id = id;
+        this.restaurantId = restaurantId;
+        this.pickupStreet = pickupStreet;
+        this.pickupHouseNumber = pickupHouseNumber;
+        this.pickupPostalCode = pickupPostalCode;
+        this.pickupCity = pickupCity;
+        this.pickupCountry = pickupCountry;
+        this.pickupLat = pickupLat;
+        this.pickupLng = pickupLng;
+        this.dropoffStreet = dropoffStreet;
+        this.dropoffHouseNumber = dropoffHouseNumber;
+        this.dropoffPostalCode = dropoffPostalCode;
+        this.dropoffCity = dropoffCity;
+        this.dropoffCountry = dropoffCountry;
+        this.dropoffLat = dropoffLat;
+        this.dropoffLng = dropoffLng;
+        this.status = status;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
+    }
+
     public UUID getId() { return id; }
     public void setId(UUID id) { this.id = id; }
     public UUID getRestaurantId() { return restaurantId; }
@@ -80,4 +124,3 @@ public class OrderJpaEntity {
     public Instant getUpdatedAt() { return updatedAt; }
     public void setUpdatedAt(Instant updatedAt) { this.updatedAt = updatedAt; }
 }
-

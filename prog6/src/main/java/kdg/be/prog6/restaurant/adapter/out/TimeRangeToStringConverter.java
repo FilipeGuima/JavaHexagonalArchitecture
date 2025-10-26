@@ -3,6 +3,7 @@ package kdg.be.prog6.restaurant.adapter.out;
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 import kdg.be.prog6.common.TimeRange;
+import kdg.be.prog6.common.exceptions.InvalidTimeRangeFormatException;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 
@@ -26,7 +27,7 @@ public class TimeRangeToStringConverter implements AttributeConverter<TimeRange,
         }
         String[] parts = dbData.split("-");
         if (parts.length != 2) {
-            throw new IllegalArgumentException("Invalid time range format in database: " + dbData);
+            throw new InvalidTimeRangeFormatException("Invalid time range format in database: " + dbData);
         }
         return new TimeRange(LocalTime.parse(parts[0], FORMATTER), LocalTime.parse(parts[1], FORMATTER));
     }

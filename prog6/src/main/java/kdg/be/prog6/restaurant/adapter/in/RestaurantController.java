@@ -9,6 +9,8 @@ import kdg.be.prog6.restaurant.domain.exceptions.OwnerNotFoundException;
 import kdg.be.prog6.restaurant.domain.exceptions.RestaurantNotFoundException;
 import kdg.be.prog6.restaurant.domain.exceptions.DishNameNotUniqueException;
 import kdg.be.prog6.restaurant.domain.exceptions.TooManyPublishedDishesException;
+import kdg.be.prog6.restaurant.domain.exceptions.InvalidDishStatusTransitionException;
+import kdg.be.prog6.restaurant.domain.exceptions.DishNotFoundException;
 import kdg.be.prog6.restaurant.port.in.FindAllRestaurantsPort;
 import kdg.be.prog6.restaurant.port.in.OpenRestaurantCommand;
 import kdg.be.prog6.restaurant.port.in.OpenRestaurantUseCase;
@@ -32,6 +34,7 @@ import kdg.be.prog6.restaurant.port.in.ApplyAllPendingDishChangesCommand;
 import kdg.be.prog6.restaurant.port.in.ScheduleDishChangesUseCase;
 import kdg.be.prog6.restaurant.adapter.in.request.ScheduleDishChangesRequest;
 import kdg.be.prog6.restaurant.adapter.in.response.ScheduleDishChangesResponse;
+import kdg.be.prog6.restaurant.domain.exceptions.InvalidScheduleDishChangesRequestException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -179,7 +182,7 @@ public class RestaurantController {
             return ResponseEntity.notFound().build();
         } catch (DishNameNotUniqueException e) {
             return ResponseEntity.status(409).build();
-        } catch (IllegalStateException e) {
+        } catch (InvalidDishStatusTransitionException | DishNotFoundException e) {
             return ResponseEntity.status(400).build();
         } catch (Exception e) {
             return ResponseEntity.status(500).build();
@@ -196,7 +199,7 @@ public class RestaurantController {
             return ResponseEntity.notFound().build();
         } catch (TooManyPublishedDishesException e) {
             return ResponseEntity.status(409).build();
-        } catch (IllegalStateException e) {
+        } catch (InvalidDishStatusTransitionException | DishNotFoundException e) {
             return ResponseEntity.status(400).build();
         } catch (Exception e) {
             return ResponseEntity.status(500).build();
@@ -211,7 +214,7 @@ public class RestaurantController {
             return ResponseEntity.ok(toDto(restaurant));
         } catch (RestaurantNotFoundException e) {
             return ResponseEntity.notFound().build();
-        } catch (IllegalStateException e) {
+        } catch (InvalidDishStatusTransitionException | DishNotFoundException e) {
             return ResponseEntity.status(400).build();
         } catch (Exception e) {
             return ResponseEntity.status(500).build();
@@ -226,7 +229,7 @@ public class RestaurantController {
             return ResponseEntity.ok(toDto(restaurant));
         } catch (RestaurantNotFoundException e) {
             return ResponseEntity.notFound().build();
-        } catch (IllegalStateException e) {
+        } catch (InvalidDishStatusTransitionException | DishNotFoundException e) {
             return ResponseEntity.status(400).build();
         } catch (Exception e) {
             return ResponseEntity.status(500).build();
@@ -241,7 +244,7 @@ public class RestaurantController {
             return ResponseEntity.ok(toDto(restaurant));
         } catch (RestaurantNotFoundException e) {
             return ResponseEntity.notFound().build();
-        } catch (IllegalStateException e) {
+        } catch (InvalidDishStatusTransitionException | DishNotFoundException e) {
             return ResponseEntity.status(400).build();
         } catch (Exception e) {
             return ResponseEntity.status(500).build();
@@ -294,7 +297,7 @@ public class RestaurantController {
             return ResponseEntity.accepted().body(new ScheduleDishChangesResponse(batchId));
         } catch (RestaurantNotFoundException e) {
             return ResponseEntity.notFound().build();
-        } catch (IllegalArgumentException e) {
+        } catch (InvalidScheduleDishChangesRequestException e) {
             return ResponseEntity.badRequest().build();
         } catch (Exception e) {
             return ResponseEntity.status(500).build();
