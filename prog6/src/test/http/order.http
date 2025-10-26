@@ -1,0 +1,68 @@
+@host = http://localhost:8080
+@orderId = 3db1840d-df08-4a6c-b2fc-2408641af7a1
+@restaurantId = 59a5be2d-0d16-4057-b150-03c417f22b49
+
+### Place an order
+# @name placeOrder
+POST {{host}}/orders
+Content-Type: application/json
+Accept: application/json
+
+{
+  "restaurantId": "{{restaurantId}}",
+  "pickupAddress": {
+    "street": "TESTING AGAIN",
+    "houseNumber": "23",
+    "postalCode": "2071889",
+    "city": "berlin",
+    "country": "DE"
+  },
+  "pickupCoordinates": {
+    "latitude": 6.8467,
+    "longitude": 7.3525
+  },
+  "dropoffAddress": {
+    "street": "the tedder",
+    "houseNumber": "7",
+    "postalCode": "703512",
+    "city": "Berlin",
+    "country": "DE"
+  },
+  "dropoffCoordinates": {
+    "latitude": 50.8325,
+    "longitude": 4.3665
+  }
+}
+
+### Get all orders
+GET {{host}}/orders
+Accept: application/json
+
+### Get order by ID
+GET {{host}}/orders/{{orderId}}
+Accept: application/json
+
+### Accept an order
+POST {{host}}/orders/{{orderId}}/accept
+Accept: application/json
+
+### Reject an order
+POST {{host}}/orders/{{orderId}}/reject
+Content-Type: application/json
+Accept: application/json
+
+{
+  "reason": "Restaurant is too busy."
+}
+
+### Mark order as ready for pickup
+POST {{host}}/orders/{{orderId}}/ready
+Accept: application/json
+
+### Dispatch an order (Mark as picked up)
+POST {{host}}/orders/{{orderId}}/dispatch
+Accept: application/json
+
+### Deliver an order (Mark as delivered)
+POST {{host}}/orders/{{orderId}}/deliver
+Accept: application/json

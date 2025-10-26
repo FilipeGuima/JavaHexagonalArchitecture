@@ -34,6 +34,8 @@ public class Order {
 
     private final List<DomainEvent> domainEvents = new ArrayList<>();
 
+    private Coordinates courierLocation;
+
     public Order(OrderId orderId,
                   UUID restaurantId,
                   Address pickupAddress,
@@ -122,6 +124,11 @@ public class Order {
         ));
     }
 
+    public void updateCourierLocation(Coordinates newLocation) {
+        this.courierLocation = Objects.requireNonNull(newLocation, "courierLocation");
+        this.updatedAt = Instant.now();
+    }
+
     public OrderId getOrderId() { return orderId; }
     public UUID getRestaurantId() { return restaurantId; }
     public Address getPickupAddress() { return pickupAddress; }
@@ -132,6 +139,7 @@ public class Order {
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
     public List<DomainEvent> getDomainEvents() { return domainEvents; }
+    public Coordinates getCourierLocation() { return courierLocation; }
 
     @Override
     public String toString() {

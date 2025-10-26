@@ -32,6 +32,9 @@ public class OrderJpaEntity {
     private double dropoffLat;
     private double dropoffLng;
 
+    private Double courierLat;
+    private Double courierLng;
+
     private String status;
 
     private Instant createdAt;
@@ -115,6 +118,11 @@ public class OrderJpaEntity {
     public void setDropoffLat(double dropoffLat) { this.dropoffLat = dropoffLat; }
     public double getDropoffLng() { return dropoffLng; }
     public void setDropoffLng(double dropoffLng) { this.dropoffLng = dropoffLng; }
+
+    public Double getCourierLat() { return courierLat; }
+    public void setCourierLat(Double courierLat) { this.courierLat = courierLat; }
+    public Double getCourierLng() { return courierLng; }
+    public void setCourierLng(Double courierLng) { this.courierLng = courierLng; }
 
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }

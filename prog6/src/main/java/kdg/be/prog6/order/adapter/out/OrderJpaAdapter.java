@@ -49,7 +49,7 @@ public class OrderJpaAdapter implements LoadOrderPort, UpdateOrderPort {
                 entity.getDropoffStreet(), entity.getDropoffHouseNumber(), entity.getDropoffPostalCode(), entity.getDropoffCity(), entity.getDropoffCountry()
         );
         Coordinates dropoffCoords = new Coordinates(entity.getDropoffLat(), entity.getDropoffLng());
-        return new Order(
+        Order domain = new Order(
                 new OrderId(entity.getId()),
                 entity.getRestaurantId(),
                 pickup,
@@ -60,10 +60,14 @@ public class OrderJpaAdapter implements LoadOrderPort, UpdateOrderPort {
                 entity.getCreatedAt(),
                 entity.getUpdatedAt()
         );
+        if (entity.getCourierLat() != null && entity.getCourierLng() != null) {
+            domain.updateCourierLocation(new Coordinates(entity.getCourierLat(), entity.getCourierLng()));
+        }
+        return domain;
     }
 
     private OrderJpaEntity mapToOrderJpaEntity(Order order) {
-        return new OrderJpaEntity(
+        OrderJpaEntity entity = new OrderJpaEntity(
                 order.getOrderId().uuid(),
                 order.getRestaurantId(),
                 order.getPickupAddress().street(),
@@ -84,5 +88,10 @@ public class OrderJpaAdapter implements LoadOrderPort, UpdateOrderPort {
                 order.getCreatedAt(),
                 order.getUpdatedAt()
         );
+        if (order.getCourierLocation() != null) {
+            entity.setCourierLat(order.getCourierLocation().latitude());
+            entity.setCourierLng(order.getCourierLocation().longitude());
+        }
+        return entity;
     }
 }

@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.UUID;
 
 @Repository
 public class RestaurantJpaAdapter implements LoadRestaurantPort, UpdateRestaurantPort {
@@ -32,7 +33,8 @@ public class RestaurantJpaAdapter implements LoadRestaurantPort, UpdateRestauran
 
     @Override
     public Optional<Restaurant> loadById(RestaurantId restaurantId) {
-        return restaurantRepository.findById(restaurantId.uuid())
+        UUID id = restaurantId.uuid();
+        return restaurantRepository.findById(id)
                 .map(this::mapToRestaurantDomainEntity);
     }
 

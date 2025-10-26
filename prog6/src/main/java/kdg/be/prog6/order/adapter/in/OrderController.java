@@ -25,8 +25,8 @@ public class OrderController {
     private final MarkOrderReadyUseCase markOrderReadyUseCase;
     private final FindOrderByIdQuery findOrderByIdQuery;
     private final FindAllOrdersQuery findAllOrdersQuery;
-    private final DispatchOrderUseCase dispatchOrderUseCase;
-    private final DeliverOrderUseCase deliverOrderUseCase;
+    private final MarkOrderPickedUpUseCase markOrderPickedUpUseCase;
+    private final MarkOrderDeliveredUseCase markOrderDeliveredUseCase;
 
     public OrderController(PlaceOrderUseCase placeOrderUseCase,
                            AcceptOrderUseCase acceptOrderUseCase,
@@ -34,16 +34,16 @@ public class OrderController {
                            MarkOrderReadyUseCase markOrderReadyUseCase,
                            FindOrderByIdQuery findOrderByIdQuery,
                            FindAllOrdersQuery findAllOrdersQuery,
-                           DispatchOrderUseCase dispatchOrderUseCase,
-                           DeliverOrderUseCase deliverOrderUseCase) {
+                           MarkOrderPickedUpUseCase markOrderPickedUpUseCase,
+                           MarkOrderDeliveredUseCase markOrderDeliveredUseCase) {
         this.placeOrderUseCase = placeOrderUseCase;
         this.acceptOrderUseCase = acceptOrderUseCase;
         this.rejectOrderUseCase = rejectOrderUseCase;
         this.markOrderReadyUseCase = markOrderReadyUseCase;
         this.findOrderByIdQuery = findOrderByIdQuery;
         this.findAllOrdersQuery = findAllOrdersQuery;
-        this.dispatchOrderUseCase = dispatchOrderUseCase;
-        this.deliverOrderUseCase = deliverOrderUseCase;
+        this.markOrderPickedUpUseCase = markOrderPickedUpUseCase;
+        this.markOrderDeliveredUseCase = markOrderDeliveredUseCase;
     }
 
     private OrderDto toDto(Order order) {
@@ -137,7 +137,7 @@ public class OrderController {
     @PostMapping("/orders/{orderId}/dispatch")
     public ResponseEntity<OrderDto> dispatch(@PathVariable UUID orderId) {
         try {
-            Order order = dispatchOrderUseCase.dispatch(new DispatchOrderCommand(orderId));
+            Order order = markOrderPickedUpUseCase.markPickedUp(orderId);
             return ResponseEntity.ok(toDto(order));
         } catch (OrderNotFoundException e) {
             return ResponseEntity.notFound().build();
@@ -151,7 +151,7 @@ public class OrderController {
     @PostMapping("/orders/{orderId}/deliver")
     public ResponseEntity<OrderDto> deliver(@PathVariable UUID orderId) {
         try {
-            Order order = deliverOrderUseCase.deliver(new DeliverOrderCommand(orderId));
+            Order order = markOrderDeliveredUseCase.markDelivered(orderId);
             return ResponseEntity.ok(toDto(order));
         } catch (OrderNotFoundException e) {
             return ResponseEntity.notFound().build();

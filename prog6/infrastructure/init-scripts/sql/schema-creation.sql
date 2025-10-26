@@ -52,3 +52,32 @@ CREATE TABLE IF NOT EXISTS restaurant.scheduled_change_item (
                                                           REFERENCES restaurant.scheduled_change_batch(id)
 );
 
+CREATE SCHEMA IF NOT EXISTS ordering;
+
+CREATE TABLE IF NOT EXISTS ordering.orders (
+    id UUID PRIMARY KEY,
+    restaurant_id UUID NOT NULL,
+    pickup_street VARCHAR(255),
+    pickup_house_number VARCHAR(50),
+    pickup_postal_code VARCHAR(20),
+    pickup_city VARCHAR(255),
+    pickup_country VARCHAR(100),
+    pickup_lat DOUBLE PRECISION NOT NULL,
+    pickup_lng DOUBLE PRECISION NOT NULL,
+    dropoff_street VARCHAR(255),
+    dropoff_house_number VARCHAR(50),
+    dropoff_postal_code VARCHAR(20),
+    dropoff_city VARCHAR(255),
+    dropoff_country VARCHAR(100),
+    dropoff_lat DOUBLE PRECISION NOT NULL,
+    dropoff_lng DOUBLE PRECISION NOT NULL,
+    status VARCHAR(50) NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL,
+    CONSTRAINT fk_orders_restaurant FOREIGN KEY (restaurant_id) REFERENCES restaurant.restaurant(id)
+);
+
+
+ALTER TABLE IF EXISTS ordering.orders
+    ADD COLUMN IF NOT EXISTS courier_lat DOUBLE PRECISION,
+    ADD COLUMN IF NOT EXISTS courier_lng DOUBLE PRECISION;
