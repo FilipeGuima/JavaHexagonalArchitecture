@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 public record OrderRejectedEvent(
-        LocalDateTime eventPit,
+        LocalDateTime occurredAt,
         UUID orderId,
         String reason
 ) implements DomainEvent {
@@ -13,4 +13,3 @@ public record OrderRejectedEvent(
         this(LocalDateTime.now(), orderId, reason);
     }
 }
-

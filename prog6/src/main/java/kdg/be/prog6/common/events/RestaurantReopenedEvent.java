@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 public record RestaurantReopenedEvent(
-        LocalDateTime eventPit,
+        LocalDateTime occurredAt,
         UUID restaurantId
 ) implements DomainEvent {
 
@@ -12,4 +12,3 @@ public record RestaurantReopenedEvent(
         this(LocalDateTime.now(), restaurantId);
     }
 }
-

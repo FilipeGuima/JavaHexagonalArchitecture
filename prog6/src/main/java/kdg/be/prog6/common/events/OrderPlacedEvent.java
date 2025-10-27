@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 public record OrderPlacedEvent(
-        LocalDateTime eventPit,
+        LocalDateTime occurredAt,
         UUID orderId,
         UUID restaurantId,
         Address dropoffAddress,
@@ -18,4 +18,3 @@ public record OrderPlacedEvent(
         this(LocalDateTime.now(), orderId, restaurantId, dropoffAddress, dropoffCoordinates);
     }
 }
-

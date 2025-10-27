@@ -1,6 +1,6 @@
 @host = http://localhost:8080
-@orderId = 3db1840d-df08-4a6c-b2fc-2408641af7a1
-@restaurantId = 59a5be2d-0d16-4057-b150-03c417f22b49
+@orderId = eb7490ec-2d92-4ee5-a80b-a4f179167a39
+@restaurantId = 3af5f3b6-afc5-4be8-ab9f-8a8b10644381
 
 ### Place an order
 # @name placeOrder
@@ -11,22 +11,22 @@ Accept: application/json
 {
   "restaurantId": "{{restaurantId}}",
   "pickupAddress": {
-    "street": "TESTING AGAIN",
+    "street": "TST_27.10v1",
     "houseNumber": "23",
     "postalCode": "2071889",
-    "city": "berlin",
-    "country": "DE"
+    "city": "AUSTIN",
+    "country": "USA"
   },
   "pickupCoordinates": {
     "latitude": 6.8467,
     "longitude": 7.3525
   },
   "dropoffAddress": {
-    "street": "the tedder",
+    "street": "STREET",
     "houseNumber": "7",
     "postalCode": "703512",
-    "city": "Berlin",
-    "country": "DE"
+    "city": "AUSTIN",
+    "country": "USA"
   },
   "dropoffCoordinates": {
     "latitude": 50.8325,

@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 public record OrderInTransitEvent(
-        LocalDateTime eventPit,
+        LocalDateTime occurredAt,
         UUID orderId
 ) implements DomainEvent {
 
@@ -12,4 +12,3 @@ public record OrderInTransitEvent(
         this(LocalDateTime.now(), orderId);
     }
 }
-

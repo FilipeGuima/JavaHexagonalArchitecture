@@ -4,6 +4,7 @@ import kdg.be.prog6.order.adapter.in.request.PlaceOrderRequest;
 import kdg.be.prog6.order.adapter.in.request.RejectOrderRequest;
 import kdg.be.prog6.order.adapter.in.response.OrderDto;
 import kdg.be.prog6.order.domain.Order;
+import kdg.be.prog6.order.domain.exceptions.InvalidBasketException;
 import kdg.be.prog6.order.domain.exceptions.InvalidOrderStatusTransitionException;
 import kdg.be.prog6.order.domain.exceptions.OrderNotFoundException;
 import kdg.be.prog6.order.port.in.*;
@@ -63,16 +64,23 @@ public class OrderController {
     @PostMapping("/orders")
     public ResponseEntity<OrderDto> placeOrder(@RequestBody PlaceOrderRequest request) {
         try {
+            var basket = request.basket() == null ? java.util.List.<PlaceOrderCommand.BasketItem>of() :
+                    request.basket().stream()
+                            .map(i -> new PlaceOrderCommand.BasketItem(i.dishId(), i.quantity()))
+                            .toList();
             var cmd = new PlaceOrderCommand(
                     request.restaurantId(),
                     request.pickupAddress(),
                     request.pickupCoordinates(),
                     request.dropoffAddress(),
-                    request.dropoffCoordinates()
+                    request.dropoffCoordinates(),
+                    basket
             );
             Order order = placeOrderUseCase.placeOrder(cmd);
             return ResponseEntity.ok(toDto(order));
         } catch (InvalidCoordinatesException e) {
+            return ResponseEntity.badRequest().build();
+        } catch (InvalidBasketException e) {
             return ResponseEntity.badRequest().build();
         }
     }

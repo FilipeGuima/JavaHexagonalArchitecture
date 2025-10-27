@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.UUID;
 
 public record RestaurantOpenedEvent(
-        LocalDateTime eventPit,
+        LocalDateTime occurredAt,
         UUID ownerId,
         UUID restaurantId,
         String restaurantName,

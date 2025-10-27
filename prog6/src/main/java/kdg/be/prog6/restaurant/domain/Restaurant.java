@@ -1,18 +1,9 @@
 package kdg.be.prog6.restaurant.domain;
 
-import kdg.be.prog6.common.events.DomainEvent;
-import kdg.be.prog6.common.events.RestaurantOpenedEvent;
+import kdg.be.prog6.common.events.*;
 import kdg.be.prog6.common.TimeRange;
 import kdg.be.prog6.restaurant.domain.exceptions.DishNameNotUniqueException;
 import kdg.be.prog6.restaurant.domain.exceptions.TooManyPublishedDishesException;
-import kdg.be.prog6.common.events.DishAddedToDraftsEvent;
-import kdg.be.prog6.common.events.DishDraftUpdatedEvent;
-import kdg.be.prog6.common.events.DishPublishedEvent;
-import kdg.be.prog6.common.events.DishUnpublishedEvent;
-import kdg.be.prog6.common.events.DishOutOfStockEvent;
-import kdg.be.prog6.common.events.DishBackInStockEvent;
-import kdg.be.prog6.common.events.RestaurantClosedEvent;
-import kdg.be.prog6.common.events.RestaurantReopenedEvent;
 import kdg.be.prog6.restaurant.domain.exceptions.DishNotFoundException;
 import kdg.be.prog6.restaurant.domain.exceptions.InvalidDishStatusTransitionException;
 
@@ -139,7 +130,7 @@ public class Restaurant {
 
         dish.setStatus(DishStatus.PUBLISHED);
 
-        this.domainEvents.add(new DishPublishedEvent(
+        this.domainEvents.add(new DishBecameAvailableEvent(
                 this.restaurantId.uuid(), dish.getDishId().uuid(), dish.getDishName()
         ));
     }
@@ -156,7 +147,7 @@ public class Restaurant {
 
         dish.setStatus(DishStatus.DRAFT);
 
-        this.domainEvents.add(new DishUnpublishedEvent(
+        this.domainEvents.add(new DishBecameUnavailableEvent(
                 this.restaurantId.uuid(), dish.getDishId().uuid(), dish.getDishName()
         ));
     }
@@ -173,7 +164,7 @@ public class Restaurant {
 
         dish.setStatus(DishStatus.OUT_OF_STOCK);
 
-        this.domainEvents.add(new DishOutOfStockEvent(
+        this.domainEvents.add(new DishBecameUnavailableEvent(
                 this.restaurantId.uuid(), dish.getDishId().uuid(), dish.getDishName()
         ));
     }
@@ -198,7 +189,7 @@ public class Restaurant {
 
         dish.setStatus(DishStatus.PUBLISHED);
 
-        this.domainEvents.add(new DishBackInStockEvent(
+        this.domainEvents.add(new DishBecameAvailableEvent(
                 this.restaurantId.uuid(), dish.getDishId().uuid(), dish.getDishName()
         ));
     }
@@ -246,4 +237,3 @@ public class Restaurant {
                 '}';
     }
 }
-

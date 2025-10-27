@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 public record DishDraftUpdatedEvent(
-        LocalDateTime eventPit,
+        LocalDateTime occurredAt,
         UUID restaurantId,
         UUID dishId,
         String dishName

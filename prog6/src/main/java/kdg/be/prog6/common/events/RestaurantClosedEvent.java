@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 public record RestaurantClosedEvent(
-        LocalDateTime eventPit,
+        LocalDateTime occurredAt,
         UUID restaurantId
 ) implements DomainEvent {
 

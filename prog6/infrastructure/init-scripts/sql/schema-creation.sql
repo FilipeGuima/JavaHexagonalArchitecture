@@ -81,3 +81,10 @@ CREATE TABLE IF NOT EXISTS ordering.orders (
 ALTER TABLE IF EXISTS ordering.orders
     ADD COLUMN IF NOT EXISTS courier_lat DOUBLE PRECISION,
     ADD COLUMN IF NOT EXISTS courier_lng DOUBLE PRECISION;
+
+CREATE TABLE IF NOT EXISTS ordering.dish_availability_projection (
+    restaurant_id UUID NOT NULL,
+    dish_id UUID NOT NULL,
+    available BOOLEAN NOT NULL,
+    PRIMARY KEY (restaurant_id, dish_id)
+);

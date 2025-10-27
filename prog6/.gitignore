@@ -1,3 +1,7 @@
+
+infrastructure/idp_mysql_data/
+infrastructure/rabbitmq/data/
+
 HELP.md
 .gradle
 build/
@@ -5,7 +9,6 @@ build/
 !**/src/main/**/build/
 !**/src/test/**/build/
 
-### STS ###
 .apt_generated
 .classpath
 .factorypath
@@ -17,7 +20,6 @@ bin/
 !**/src/main/**/bin/
 !**/src/test/**/bin/
 
-### IntelliJ IDEA ###
 .idea
 *.iws
 *.iml
@@ -26,14 +28,10 @@ out/
 !**/src/main/**/out/
 !**/src/test/**/out/
 
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
+nbproject/private/
+nbbuild/
+dist/
+nbdist/
+.nb-gradle/
 
-### VS Code ###
 .vscode/
-
-/prog6/infrastructure/init-scripts/idp_mysql_data/

@@ -3,10 +3,8 @@ package kdg.be.prog6.restaurant.adapter.in;
 import kdg.be.prog6.common.events.RestaurantOpenedEvent;
 import kdg.be.prog6.common.events.DishAddedToDraftsEvent;
 import kdg.be.prog6.common.events.DishDraftUpdatedEvent;
-import kdg.be.prog6.common.events.DishPublishedEvent;
-import kdg.be.prog6.common.events.DishUnpublishedEvent;
-import kdg.be.prog6.common.events.DishOutOfStockEvent;
-import kdg.be.prog6.common.events.DishBackInStockEvent;
+import kdg.be.prog6.common.events.DishBecameAvailableEvent;
+import kdg.be.prog6.common.events.DishBecameUnavailableEvent;
 import kdg.be.prog6.common.events.RestaurantClosedEvent;
 import kdg.be.prog6.common.events.RestaurantReopenedEvent;
 import org.slf4j.Logger;
@@ -47,23 +45,13 @@ public class RestaurantEventListener {
     }
 
     @EventListener
-    public void on(DishPublishedEvent event) {
-        log.info("Dish published: restaurant={}, dishId={}, name={}", event.restaurantId(), event.dishId(), event.dishName());
+    public void on(DishBecameAvailableEvent event) {
+        log.info("Dish became available (published): restaurant={}, dishId={}, name={}", event.restaurantId(), event.dishId(), event.dishName());
     }
 
     @EventListener
-    public void on(DishUnpublishedEvent event) {
-        log.info("Dish unpublished: restaurant={}, dishId={}, name={}", event.restaurantId(), event.dishId(), event.dishName());
-    }
-
-    @EventListener
-    public void on(DishOutOfStockEvent event) {
-        log.info("Dish marked OUT OF STOCK: restaurant={}, dishId={}, name={}", event.restaurantId(), event.dishId(), event.dishName());
-    }
-
-    @EventListener
-    public void on(DishBackInStockEvent event) {
-        log.info("Dish back in stock (published): restaurant={}, dishId={}, name={}", event.restaurantId(), event.dishId(), event.dishName());
+    public void on(DishBecameUnavailableEvent event) {
+        log.info("Dish became unavailable (unpublished/out-of-stock): restaurant={}, dishId={}, name={}", event.restaurantId(), event.dishId(), event.dishName());
     }
 
     @EventListener
