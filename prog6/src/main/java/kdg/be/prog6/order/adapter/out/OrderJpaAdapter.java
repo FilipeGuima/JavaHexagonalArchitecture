@@ -9,6 +9,7 @@ import kdg.be.prog6.order.port.out.LoadOrderPort;
 import kdg.be.prog6.order.port.out.UpdateOrderPort;
 import org.springframework.stereotype.Repository;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -31,6 +32,11 @@ public class OrderJpaAdapter implements LoadOrderPort, UpdateOrderPort {
     @Override
     public List<Order> loadAllOrders() {
         return repository.findAll().stream().map(this::mapToOrderDomainEntity).collect(Collectors.toList());
+    }
+
+    @Override
+    public List<Order> loadPendingOrdersOlderThan(Instant cutoff) {
+        return repository.findPendingOlderThan(cutoff).stream().map(this::mapToOrderDomainEntity).collect(Collectors.toList());
     }
 
     @Override

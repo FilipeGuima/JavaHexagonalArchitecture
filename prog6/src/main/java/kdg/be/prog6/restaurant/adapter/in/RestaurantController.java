@@ -1,8 +1,8 @@
 package kdg.be.prog6.restaurant.adapter.in;
 
-import kdg.be.prog6.restaurant.adapter.in.response.RestaurantDto;
 import kdg.be.prog6.restaurant.adapter.in.request.OpenRestaurantRequest;
 import kdg.be.prog6.restaurant.adapter.in.request.UpdateDishRequest;
+import kdg.be.prog6.restaurant.adapter.in.response.RestaurantDto;
 import kdg.be.prog6.restaurant.domain.Restaurant;
 import kdg.be.prog6.common.TimeRange;
 import kdg.be.prog6.restaurant.domain.exceptions.OwnerNotFoundException;
@@ -11,27 +11,8 @@ import kdg.be.prog6.restaurant.domain.exceptions.DishNameNotUniqueException;
 import kdg.be.prog6.restaurant.domain.exceptions.TooManyPublishedDishesException;
 import kdg.be.prog6.restaurant.domain.exceptions.InvalidDishStatusTransitionException;
 import kdg.be.prog6.restaurant.domain.exceptions.DishNotFoundException;
-import kdg.be.prog6.restaurant.port.in.FindAllRestaurantsPort;
-import kdg.be.prog6.restaurant.port.in.OpenRestaurantCommand;
-import kdg.be.prog6.restaurant.port.in.OpenRestaurantUseCase;
-import kdg.be.prog6.restaurant.port.in.AddDishToDraftsUseCase;
-import kdg.be.prog6.restaurant.port.in.AddDishToDraftsCommand;
-import kdg.be.prog6.restaurant.port.in.UpdateDraftDishUseCase;
-import kdg.be.prog6.restaurant.port.in.UpdateDraftDishCommand;
-import kdg.be.prog6.restaurant.port.in.PublishDishUseCase;
-import kdg.be.prog6.restaurant.port.in.PublishDishCommand;
-import kdg.be.prog6.restaurant.port.in.UnpublishDishUseCase;
-import kdg.be.prog6.restaurant.port.in.UnpublishDishCommand;
-import kdg.be.prog6.restaurant.port.in.MarkDishOutOfStockUseCase;
-import kdg.be.prog6.restaurant.port.in.MarkDishOutOfStockCommand;
-import kdg.be.prog6.restaurant.port.in.RestockDishUseCase;
-import kdg.be.prog6.restaurant.port.in.RestockDishCommand;
-import kdg.be.prog6.restaurant.port.in.SetRestaurantOpenUseCase;
-import kdg.be.prog6.restaurant.port.in.SetRestaurantOpenCommand;
+import kdg.be.prog6.restaurant.port.in.*;
 import kdg.be.prog6.restaurant.adapter.in.request.SetRestaurantOpenRequest;
-import kdg.be.prog6.restaurant.port.in.ApplyAllPendingDishChangesUseCase;
-import kdg.be.prog6.restaurant.port.in.ApplyAllPendingDishChangesCommand;
-import kdg.be.prog6.restaurant.port.in.ScheduleDishChangesUseCase;
 import kdg.be.prog6.restaurant.adapter.in.request.ScheduleDishChangesRequest;
 import kdg.be.prog6.restaurant.adapter.in.response.ScheduleDishChangesResponse;
 import kdg.be.prog6.restaurant.domain.exceptions.InvalidScheduleDishChangesRequestException;
@@ -288,7 +269,7 @@ public class RestaurantController {
                         case UNPUBLISH -> ScheduleDishChangesUseCase.Action.UNPUBLISH;
                     }))
                     .toList();
-            var cmd = new ScheduleDishChangesUseCase.ScheduleDishChangesCommand(
+            var cmd = new ScheduleDishChangesCommand(
                     restaurantId,
                     request.scheduledAt(),
                     changes
@@ -303,5 +284,4 @@ public class RestaurantController {
             return ResponseEntity.status(500).build();
         }
     }
-
 }

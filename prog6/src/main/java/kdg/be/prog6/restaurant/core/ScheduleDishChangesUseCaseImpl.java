@@ -1,5 +1,6 @@
 package kdg.be.prog6.restaurant.core;
 
+import kdg.be.prog6.restaurant.port.in.ScheduleDishChangesCommand;
 import kdg.be.prog6.restaurant.port.in.ScheduleDishChangesUseCase;
 import kdg.be.prog6.restaurant.port.out.ScheduledChangePort;
 import kdg.be.prog6.restaurant.port.out.ScheduledChangePort.Change;
@@ -14,7 +15,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -38,12 +38,6 @@ public class ScheduleDishChangesUseCaseImpl implements ScheduleDishChangesUseCas
     @Override
     @Transactional
     public UUID schedule(ScheduleDishChangesCommand command) throws RestaurantNotFoundException {
-        if (command == null || command.changes() == null || command.changes().isEmpty()) {
-            throw new InvalidScheduleDishChangesRequestException("At least one change must be provided");
-        }
-        if (command.scheduledAt() == null || command.scheduledAt().isBefore(Instant.now().minusSeconds(1))) {
-            throw new InvalidScheduleDishChangesRequestException("scheduledAt must be in the future");
-        }
 
         RestaurantId restaurantId = RestaurantId.of(command.restaurantId());
         var restaurantOpt = loadRestaurantPort.loadById(restaurantId);
