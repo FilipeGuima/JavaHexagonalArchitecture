@@ -1,7 +1,6 @@
 package kdg.be.prog6.common.events.payload;
 
 import kdg.be.prog6.common.Address;
-import kdg.be.prog6.common.Coordinates;
 
 public record AddressPayload(
         String street,

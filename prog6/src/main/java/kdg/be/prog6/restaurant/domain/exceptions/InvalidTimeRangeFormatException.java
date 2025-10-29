@@ -1,4 +1,4 @@
-package kdg.be.prog6.common.exceptions;
+package kdg.be.prog6.restaurant.domain.exceptions;
 
 public class InvalidTimeRangeFormatException extends IllegalArgumentException {
     public InvalidTimeRangeFormatException(String message) {

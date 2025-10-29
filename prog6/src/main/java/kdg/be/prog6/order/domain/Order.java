@@ -9,6 +9,8 @@ import kdg.be.prog6.common.events.OrderInTransitEvent;
 import kdg.be.prog6.common.events.OrderPlacedEvent;
 import kdg.be.prog6.common.events.OrderReadyForPickupEvent;
 import kdg.be.prog6.common.events.OrderRejectedEvent;
+import kdg.be.prog6.common.events.payload.AddressPayload;
+import kdg.be.prog6.common.events.payload.CoordinatesPayload;
 import kdg.be.prog6.order.domain.exceptions.InvalidOrderStatusTransitionException;
 
 import java.time.Instant;
@@ -67,8 +69,8 @@ public class Order {
         order.domainEvents.add(new OrderPlacedEvent(
                 order.orderId.uuid(),
                 order.restaurantId,
-                order.deliveryAddress,
-                order.deliveryCoordinates
+                AddressPayload.fromDomain(order.deliveryAddress),
+                CoordinatesPayload.fromDomain(order.deliveryCoordinates)
         ));
 
         return order;
@@ -87,10 +89,10 @@ public class Order {
         this.domainEvents.add(new OrderAcceptedEvent(
                 this.orderId.uuid(),
                 this.restaurantId,
-                this.pickupAddress,
-                this.pickupCoordinates,
-                this.deliveryAddress,
-                this.deliveryCoordinates
+                AddressPayload.fromDomain(this.pickupAddress),
+                CoordinatesPayload.fromDomain(this.pickupCoordinates),
+                AddressPayload.fromDomain(this.deliveryAddress),
+                CoordinatesPayload.fromDomain(this.deliveryCoordinates)
         ));
     }
 

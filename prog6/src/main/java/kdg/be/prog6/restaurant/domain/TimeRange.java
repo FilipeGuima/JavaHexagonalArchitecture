@@ -1,4 +1,4 @@
-package kdg.be.prog6.common;
+package kdg.be.prog6.restaurant.domain;
 
 import java.time.LocalTime;
 

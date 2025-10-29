@@ -13,4 +13,6 @@ public interface LoadOrderPort {
     List<Order> loadAllOrders();
 
     List<Order> loadPendingOrdersOlderThan(Instant cutoff);
+
+    long countAcceptedByRestaurant(UUID restaurantId);
 }

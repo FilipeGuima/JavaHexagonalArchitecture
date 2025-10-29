@@ -7,7 +7,7 @@ import jakarta.persistence.Enumerated;
 import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.util.Objects;
-import kdg.be.prog6.common.TimeRange;
+import kdg.be.prog6.restaurant.domain.TimeRange;
 
 @Embeddable
 public class OpeningHourJpaEntity {

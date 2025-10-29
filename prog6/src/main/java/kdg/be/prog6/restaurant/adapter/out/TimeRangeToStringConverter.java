@@ -2,8 +2,8 @@ package kdg.be.prog6.restaurant.adapter.out;
 
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
-import kdg.be.prog6.common.TimeRange;
-import kdg.be.prog6.common.exceptions.InvalidTimeRangeFormatException;
+import kdg.be.prog6.restaurant.domain.TimeRange;
+import kdg.be.prog6.restaurant.domain.exceptions.InvalidTimeRangeFormatException;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 

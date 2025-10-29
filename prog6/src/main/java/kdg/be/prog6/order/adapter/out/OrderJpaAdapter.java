@@ -40,6 +40,11 @@ public class OrderJpaAdapter implements LoadOrderPort, UpdateOrderPort {
     }
 
     @Override
+    public long countAcceptedByRestaurant(UUID restaurantId) {
+        return repository.countAcceptedByRestaurant(restaurantId);
+    }
+
+    @Override
     public Order update(Order order) {
         OrderJpaEntity entity = mapToOrderJpaEntity(order);
         repository.save(entity);

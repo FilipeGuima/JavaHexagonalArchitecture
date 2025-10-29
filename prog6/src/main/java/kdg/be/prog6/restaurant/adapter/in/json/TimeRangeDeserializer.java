@@ -3,7 +3,7 @@ package kdg.be.prog6.restaurant.adapter.in.json;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.JsonDeserializer;
-import kdg.be.prog6.common.TimeRange;
+import kdg.be.prog6.restaurant.domain.TimeRange;
 
 import java.io.IOException;
 import java.time.LocalTime;

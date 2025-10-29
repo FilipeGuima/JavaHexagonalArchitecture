@@ -28,6 +28,7 @@ public class OrderController {
     private final FindAllOrdersQuery findAllOrdersQuery;
     private final MarkOrderPickedUpUseCase markOrderPickedUpUseCase;
     private final MarkOrderDeliveredUseCase markOrderDeliveredUseCase;
+    private final EstimateDeliveryTimeQuery estimateDeliveryTimeQuery;
 
     public OrderController(PlaceOrderUseCase placeOrderUseCase,
                            AcceptOrderUseCase acceptOrderUseCase,
@@ -36,7 +37,8 @@ public class OrderController {
                            FindOrderByIdQuery findOrderByIdQuery,
                            FindAllOrdersQuery findAllOrdersQuery,
                            MarkOrderPickedUpUseCase markOrderPickedUpUseCase,
-                           MarkOrderDeliveredUseCase markOrderDeliveredUseCase) {
+                           MarkOrderDeliveredUseCase markOrderDeliveredUseCase,
+                           EstimateDeliveryTimeQuery estimateDeliveryTimeQuery) {
         this.placeOrderUseCase = placeOrderUseCase;
         this.acceptOrderUseCase = acceptOrderUseCase;
         this.rejectOrderUseCase = rejectOrderUseCase;
@@ -45,6 +47,7 @@ public class OrderController {
         this.findAllOrdersQuery = findAllOrdersQuery;
         this.markOrderPickedUpUseCase = markOrderPickedUpUseCase;
         this.markOrderDeliveredUseCase = markOrderDeliveredUseCase;
+        this.estimateDeliveryTimeQuery = estimateDeliveryTimeQuery;
     }
 
     private OrderDto toDto(Order order) {
@@ -168,5 +171,19 @@ public class OrderController {
         } catch (Exception e) {
             return ResponseEntity.status(500).build();
         }
+    }
+
+    public record EstimateResponse(long busynessFactor, double distanceKm, int travelMinutes, int estimatedMinutes) {}
+
+    @GetMapping("/orders/estimate")
+    public ResponseEntity<EstimateResponse> estimate(
+            @RequestParam UUID restaurantId,
+            @RequestParam double restaurantLat,
+            @RequestParam double restaurantLng,
+            @RequestParam double customerLat,
+            @RequestParam double customerLng
+    ) {
+        var result = estimateDeliveryTimeQuery.estimate(restaurantId, restaurantLat, restaurantLng, customerLat, customerLng);
+        return ResponseEntity.ok(new EstimateResponse(result.busynessFactor(), result.distanceKm(), result.travelMinutes(), result.estimatedMinutes()));
     }
 }

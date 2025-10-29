@@ -48,7 +48,7 @@ public class RestaurantJpaAdapter implements LoadRestaurantPort, UpdateRestauran
     private Restaurant mapToRestaurantDomainEntity(RestaurantJpaEntity entity) {
         return Restaurant.rehydrate(
                 RestaurantId.of(entity.getId()),
-                OwnerId.DEFAULT_OWNER.uuid(), // hardcoded
+                OwnerId.DEFAULT_OWNER.uuid(), // hardcoded TODO: change later to use keycloak
                 entity.getName(),
                 entity.getAddress(),
                 entity.getUrl(),

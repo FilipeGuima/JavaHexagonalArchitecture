@@ -1,8 +1,6 @@
 package kdg.be.prog6.common.events;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import kdg.be.prog6.common.Address;
-import kdg.be.prog6.common.Coordinates;
 import kdg.be.prog6.common.events.payload.AddressPayload;
 import kdg.be.prog6.common.events.payload.CoordinatesPayload;
 import org.springframework.modulith.events.Externalized;
@@ -25,19 +23,19 @@ public record OrderAcceptedEvent(
 
     public OrderAcceptedEvent(UUID orderId,
                               UUID restaurantId,
-                              Address pickupAddress,
-                              Coordinates pickupCoordinates,
-                              Address dropoffAddress,
-                              Coordinates dropoffCoordinates) {
+                              AddressPayload pickupAddress,
+                              CoordinatesPayload pickupCoordinates,
+                              AddressPayload dropoffAddress,
+                              CoordinatesPayload dropoffCoordinates) {
         this(
                 UUID.randomUUID(),
                 LocalDateTime.now(),
                 orderId,
                 restaurantId,
-                AddressPayload.fromDomain(pickupAddress),
-                CoordinatesPayload.fromDomain(pickupCoordinates),
-                AddressPayload.fromDomain(dropoffAddress),
-                CoordinatesPayload.fromDomain(dropoffCoordinates)
+                pickupAddress,
+                pickupCoordinates,
+                dropoffAddress,
+                dropoffCoordinates
         );
     }
 }

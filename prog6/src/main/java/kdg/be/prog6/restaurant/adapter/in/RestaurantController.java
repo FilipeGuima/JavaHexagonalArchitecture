@@ -1,10 +1,10 @@
 package kdg.be.prog6.restaurant.adapter.in;
 
+import kdg.be.prog6.restaurant.domain.TimeRange;
 import kdg.be.prog6.restaurant.adapter.in.request.OpenRestaurantRequest;
 import kdg.be.prog6.restaurant.adapter.in.request.UpdateDishRequest;
 import kdg.be.prog6.restaurant.adapter.in.response.RestaurantDto;
 import kdg.be.prog6.restaurant.domain.Restaurant;
-import kdg.be.prog6.common.TimeRange;
 import kdg.be.prog6.restaurant.domain.exceptions.OwnerNotFoundException;
 import kdg.be.prog6.restaurant.domain.exceptions.RestaurantNotFoundException;
 import kdg.be.prog6.restaurant.domain.exceptions.DishNameNotUniqueException;

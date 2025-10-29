@@ -1,9 +1,10 @@
 package kdg.be.prog6.restaurant.adapter.in;
 
+import com.fasterxml.jackson.databind.Module;
 import com.fasterxml.jackson.databind.module.SimpleModule;
-import kdg.be.prog6.common.TimeRange;
 import kdg.be.prog6.restaurant.adapter.in.json.TimeRangeDeserializer;
 import kdg.be.prog6.restaurant.adapter.in.json.TimeRangeSerializer;
+import kdg.be.prog6.restaurant.domain.TimeRange;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -11,10 +12,10 @@ import org.springframework.context.annotation.Configuration;
 public class JacksonConfig {
 
     @Bean
-    public SimpleModule timeRangeDeserializerModule() {
+    public Module timeRangeModule() {
         SimpleModule module = new SimpleModule();
-        module.addDeserializer(TimeRange.class, new TimeRangeDeserializer());
         module.addSerializer(TimeRange.class, new TimeRangeSerializer());
+        module.addDeserializer(TimeRange.class, new TimeRangeDeserializer());
         return module;
     }
 }

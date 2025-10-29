@@ -1,0 +1,4 @@
+### Estimate delivery time
+GET http://localhost:8080/orders/estimate?restaurantId={{restaurantId}}&restaurantLat=51.2194&restaurantLng=4.4025&customerLat=51.2300&customerLng=4.4000
+Accept: application/json
+

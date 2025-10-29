@@ -16,7 +16,6 @@ public record OrderReadyForPickupEvent(
 ) implements DomainEvent {
 
     public OrderReadyForPickupEvent(UUID orderId, UUID restaurantId) {
-        // Pass parameters in the correct order: restaurantId, then orderId
         this(UUID.randomUUID(), LocalDateTime.now(), restaurantId, orderId);
     }
 }

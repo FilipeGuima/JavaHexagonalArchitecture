@@ -1,7 +1,7 @@
 package kdg.be.prog6.restaurant.domain;
 
 import kdg.be.prog6.common.events.*;
-import kdg.be.prog6.common.TimeRange;
+import kdg.be.prog6.common.events.payload.TimeRangePayload;
 import kdg.be.prog6.restaurant.domain.exceptions.DishNameNotUniqueException;
 import kdg.be.prog6.restaurant.domain.exceptions.TooManyPublishedDishesException;
 import kdg.be.prog6.restaurant.domain.exceptions.DishNotFoundException;
@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 public class Restaurant {
 
@@ -53,9 +54,17 @@ public class Restaurant {
         this.menu = new ArrayList<>();
         this.open = true;
 
+        Map<DayOfWeek, TimeRangePayload> eventOpeningHours = this.openingHours == null ? Map.of() :
+                this.openingHours.entrySet().stream()
+                        .collect(Collectors.toMap(
+                                Map.Entry::getKey,
+                                e -> new TimeRangePayload(e.getValue().open(), e.getValue().close())
+                        ));
+
         this.domainEvents.add(new RestaurantOpenedEvent(
                 this.ownerId, this.restaurantId.uuid(), this.name,
-                this.openingHours
+                eventOpeningHours,
+                this.defaultPreparationTime
         ));
     }
 

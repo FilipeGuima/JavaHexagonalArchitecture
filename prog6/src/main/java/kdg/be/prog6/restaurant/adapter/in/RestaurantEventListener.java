@@ -7,11 +7,14 @@ import kdg.be.prog6.common.events.DishBecameAvailableEvent;
 import kdg.be.prog6.common.events.DishBecameUnavailableEvent;
 import kdg.be.prog6.common.events.RestaurantClosedEvent;
 import kdg.be.prog6.common.events.RestaurantReopenedEvent;
+import kdg.be.prog6.common.events.payload.TimeRangePayload;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.DayOfWeek;
 
 @Component
 public class RestaurantEventListener {
@@ -27,7 +30,7 @@ public class RestaurantEventListener {
         log.info("RESTAURANT OPENED EVENT RECEIVED: {}", event);
 
         if (event.openingHours() != null) {
-            event.openingHours().forEach((day, timeRange) ->
+            event.openingHours().forEach((DayOfWeek day, TimeRangePayload timeRange) ->
                 log.debug("Opening hours for {} -> {} - {}", day, timeRange.open(), timeRange.close())
             );
             log.info("Projected opening hours for restaurant: {}", event.restaurantId());

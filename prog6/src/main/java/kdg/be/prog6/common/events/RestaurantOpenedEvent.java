@@ -1,8 +1,9 @@
 package kdg.be.prog6.common.events;
 
-import kdg.be.prog6.common.TimeRange;
+import kdg.be.prog6.common.events.payload.TimeRangePayload;
 
 import java.time.DayOfWeek;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.UUID;
@@ -12,11 +13,12 @@ public record RestaurantOpenedEvent(
         UUID ownerId,
         UUID restaurantId,
         String restaurantName,
-        Map<DayOfWeek, TimeRange> openingHours
+        Map<DayOfWeek, TimeRangePayload> openingHours,
+        Duration defaultPreparationTime
 ) implements DomainEvent {
 
-    public RestaurantOpenedEvent(UUID ownerId, UUID restaurantId, String restaurantName, Map<DayOfWeek, TimeRange> openingHours) {
-        this(LocalDateTime.now(), ownerId, restaurantId, restaurantName, openingHours);
+    public RestaurantOpenedEvent(UUID ownerId, UUID restaurantId, String restaurantName, Map<DayOfWeek, TimeRangePayload> openingHours, Duration defaultPreparationTime) {
+        this(LocalDateTime.now(), ownerId, restaurantId, restaurantName, openingHours, defaultPreparationTime);
     }
 
 }
