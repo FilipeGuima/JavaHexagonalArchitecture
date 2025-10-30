@@ -76,7 +76,8 @@ public class OrderJpaAdapter implements LoadOrderPort, SaveOrderPort {
                 entity.getUpdatedAt(),
                 entity.getCustomerName(),
                 entity.getCustomerEmail(),
-                items
+                items,
+                entity.getRejectionReason()
         );
         if (entity.getCourierLat() != null && entity.getCourierLng() != null) {
             domain.updateCourierLocation(new Coordinates(entity.getCourierLat(), entity.getCourierLng()));
@@ -110,7 +111,8 @@ public class OrderJpaAdapter implements LoadOrderPort, SaveOrderPort {
                 items,
                 order.getStatus().name(),
                 order.getCreatedAt(),
-                order.getUpdatedAt()
+                order.getUpdatedAt(),
+                order.getRejectionReason()
         );
         if (order.getCourierLocation() != null) {
             entity.setCourierLat(order.getCourierLocation().latitude());

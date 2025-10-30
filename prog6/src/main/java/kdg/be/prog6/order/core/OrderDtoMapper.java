@@ -16,8 +16,9 @@ final class OrderDtoMapper {
                 order.getDeliveryCoordinates(),
                 order.getStatus(),
                 order.getCreatedAt(),
-                order.getUpdatedAt()
+                order.getUpdatedAt(),
+                order.getRejectionReason(),
+                order.getCourierLocation()
         );
     }
 }
-

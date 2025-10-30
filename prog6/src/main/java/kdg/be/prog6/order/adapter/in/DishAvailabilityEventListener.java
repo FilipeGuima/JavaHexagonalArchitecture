@@ -1,7 +1,8 @@
 package kdg.be.prog6.order.adapter.in;
 
-import kdg.be.prog6.common.events.DishBecameAvailableEvent;
-import kdg.be.prog6.common.events.DishBecameUnavailableEvent;
+import kdg.be.prog6.common.events.DishMarkedOutOfStockEvent;
+import kdg.be.prog6.common.events.DishPublishedEvent;
+import kdg.be.prog6.common.events.DishUnpublishedEvent;
 import kdg.be.prog6.order.adapter.out.DishAvailabilityProjectionJpaEntity;
 import kdg.be.prog6.order.adapter.out.DishAvailabilityProjectionRepository;
 import org.slf4j.Logger;
@@ -25,25 +26,28 @@ public class DishAvailabilityEventListener {
 
     @EventListener
     @Transactional
-    public void on(DishBecameAvailableEvent event) {
-        upsert(event.restaurantId(), event.dishId(), true, event.dishName());
+    public void on(DishPublishedEvent event) {
+        upsert(event.restaurantId(), event.dishId(), "PUBLISHED", event.dishName());
     }
 
     @EventListener
     @Transactional
-    public void on(DishBecameUnavailableEvent event) {
-        upsert(event.restaurantId(), event.dishId(), false, event.dishName());
+    public void on(DishUnpublishedEvent event) {
+        upsert(event.restaurantId(), event.dishId(), "DRAFT", event.dishName());
     }
 
-    private void upsert(UUID restaurantId, UUID dishId, boolean available, String dishName) {
+    @EventListener
+    @Transactional
+    public void on(DishMarkedOutOfStockEvent event) {
+        upsert(event.restaurantId(), event.dishId(), "OUT_OF_STOCK", event.dishName());
+    }
+
+    private void upsert(UUID restaurantId, UUID dishId, String status, String dishName) {
         var key = new DishAvailabilityProjectionJpaEntity.Key(restaurantId, dishId);
         var entity = repository.findById(key)
-                .orElseGet(() -> new DishAvailabilityProjectionJpaEntity(restaurantId, dishId, available));
-        entity.setAvailable(available);
+                .orElseGet(() -> new DishAvailabilityProjectionJpaEntity(restaurantId, dishId, status));
+        entity.setStatus(status);
         repository.save(entity);
-        log.info("[DishAvailabilityEventListener] {} dish availability: restaurantId={}, dishId={}, name={}, available={}",
-                entity.isAvailable() == available ? "Upserted" : "Updated",
-                restaurantId, dishId, dishName, available);
+        log.info("[DishAvailabilityEventListener] Upserted dish status: restaurantId={}, dishId={}, name={}, status={}", restaurantId, dishId, dishName, status);
     }
 }
-

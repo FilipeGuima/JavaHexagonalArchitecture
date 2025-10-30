@@ -1,0 +1,174 @@
+@baseUrl = http://localhost:8080
+@keycloakUrl = http://localhost:8180
+
+# --- 1. OWNER: Authenticate (US 1) ---
+###
+POST {{keycloakUrl}}/realms/keepdishesgoing/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+client_id=backend-client&client_secret=zxW98O7bAP9nZHUsA78LlvnvFnDddDRy&username=owner&password=owner&grant_type=password&scope=openid
+
+> {% client.global.set("access_token_ownerA", response.body.access_token); %}
+
+###
+
+# --- 2. OWNER: Open a Restaurant (US 2) ---
+POST {{baseUrl}}/restaurants
+Authorization: Bearer {{access_token_ownerA}}
+Content-Type: application/json
+
+{
+  "name": "Owner A's Trattoria",
+  "street": "Main St",
+  "houseNumber": "123",
+  "postalCode": "1000",
+  "city": "Brussels",
+  "country": "Belgium",
+  "contactEmail": "owner.a@kdg.be",
+  "pictureUrls": "https://placehold.co/600x400/png?text=My+Restaurant",
+  "defaultPreparationTimeInMinutes": 20,
+  "cuisine": "ITALIAN",
+  "openingHours": {
+    "MONDAY": { "open": "10:00", "close": "22:00" },
+    "TUESDAY": { "open": "10:00", "close": "22:00" },
+    "WEDNESDAY": { "open": "10:00", "close": "22:00" },
+    "THURSDAY": { "open": "10:00", "close": "22:00" },
+    "FRIDAY": { "open": "10:00", "close": "23:00" },
+    "SATURDAY": { "open": "12:00", "close": "23:00" }
+  }
+}
+
+> {% client.global.set("restaurantId", response.body.restaurantId); %}
+
+###
+
+# --- 3. OWNER: Create a new Draft Dish (US 3) ---
+POST {{baseUrl}}/restaurants/{{restaurantId}}/dishes
+Authorization: Bearer {{access_token_ownerA}}
+Content-Type: application/json
+
+{
+  "name": "PEIXE VERDE",
+  "type": "MAIN",
+  "foodTags": ["GLUTEN", "LACTOSE"],
+  "description": "Classic Roman pasta with guanciale, pecorino, and egg yolk.",
+  "price": 18.50,
+  "picture": "https://placehold.co/600x400/png?text=Carbonara"
+}
+
+> {% client.global.set("dishId", response.body.menu[response.body.menu.length - 1].dishId); %}
+
+###
+
+# --- 4. OWNER: Publish the Dish (US 4) ---
+POST {{baseUrl}}/restaurants/{{restaurantId}}/dishes/{{dishId}}/publish
+Authorization: Bearer {{access_token_ownerA}}
+
+###
+
+# --- 5. CUSTOMER: Place an Order (US 20, 22) ---
+# This is the "happy path" order that will be accepted
+POST {{baseUrl}}/orders
+Content-Type: application/json
+
+{
+  "restaurantId": "{{restaurantId}}",
+  "customerName": "John Customer (Will Accept)",
+  "customerEmail": "john.customer@email.com",
+  "deliveryStreet": "456 Side Ave",
+  "deliveryHouseNumber": "1A",
+  "deliveryPostalCode": "B-2000",
+  "deliveryCity": "Antwerp",
+  "deliveryCountry": "Belgium",
+  "deliveryLat": 51.2194,
+  "deliveryLng": 4.4025,
+  "basket": [
+    {
+      "dishId": "{{dishId}}",
+      "quantity": 1
+    }
+  ]
+}
+
+> {% client.global.set("orderId_accept", response.body.orderId); %}
+
+###
+
+# --- 6. CUSTOMER: Track Order (Status: PENDING) (US 25) ---
+GET {{baseUrl}}/orders/{{orderId_accept}}/status
+
+###
+
+# --- 7. OWNER: Accept the Order (US 10) ---
+POST {{baseUrl}}/orders/{{orderId_accept}}/accept
+Authorization: Bearer {{access_token_ownerA}}
+
+###
+
+# --- 8. CUSTOMER: Track Order (Status: ACCEPTED) (US 25) ---
+GET {{baseUrl}}/orders/{{orderId_accept}}/status
+
+###
+
+# --- 9. OWNER: Mark Order as Ready (US 12) ---
+POST {{baseUrl}}/orders/{{orderId_accept}}/ready
+Authorization: Bearer {{access_token_ownerA}}
+
+###
+
+# --- 10. CUSTOMER: Track Order (Status: READY) (US 25) ---
+GET {{baseUrl}}/orders/{{orderId_accept}}/status
+
+###
+
+# --- REJECTION FLOW ---
+
+###
+
+# --- 11. CUSTOMER: Place an Order to be Rejected ---
+POST {{baseUrl}}/orders
+Content-Type: application/json
+
+{
+  "restaurantId": "{{restaurantId}}",
+  "customerName": "Bob Customer (Will Reject)",
+  "customerEmail": "bob.customer@email.com",
+  "deliveryStreet": "789 Other St",
+  "deliveryHouseNumber": "2B",
+  "deliveryPostalCode": "B-1000",
+  "deliveryCity": "Brussels",
+  "deliveryCountry": "Belgium",
+  "deliveryLat": 50.8466,
+  "deliveryLng": 4.3528,
+  "basket": [
+    {
+      "dishId": "{{dishId}}",
+      "quantity": 2
+    }
+  ]
+}
+
+> {% client.global.set("orderId_reject", response.body.orderId); %}
+
+###
+
+# --- 12. CUSTOMER: Track Order to be Rejected (Status: PENDING) ---
+GET {{baseUrl}}/orders/{{orderId_reject}}/status
+
+###
+
+# --- 13. OWNER: Reject the Order (US 10) ---
+POST {{baseUrl}}/orders/{{orderId_reject}}/reject
+Authorization: Bearer {{access_token_ownerA}}
+Content-Type: application/json
+
+{
+  "reason": "Sorry, kitchen is too busy right now."
+}
+
+###
+
+# --- 14. CUSTOMER: Track Order (Status: REJECTED) (US 25) ---
+GET {{baseUrl}}/orders/{{orderId_reject}}/status
+
+###

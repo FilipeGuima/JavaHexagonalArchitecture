@@ -16,6 +16,7 @@ public record OrderDto(
         Coordinates deliveryCoordinates,
         OrderStatus status,
         Instant createdAt,
-        Instant updatedAt
+        Instant updatedAt,
+        String rejectionReason,
+        Coordinates courierLocation
 ) {}
-

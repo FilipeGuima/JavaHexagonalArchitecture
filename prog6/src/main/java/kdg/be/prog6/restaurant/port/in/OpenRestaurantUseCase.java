@@ -1,7 +1,7 @@
 package kdg.be.prog6.restaurant.port.in;
 
-import kdg.be.prog6.restaurant.adapter.in.response.RestaurantDto;
+import kdg.be.prog6.restaurant.adapter.in.response.OwnerRestaurantDto;
 
 public interface OpenRestaurantUseCase {
-    RestaurantDto openRestaurant(OpenRestaurantCommand command);
+    OwnerRestaurantDto openRestaurant(OpenRestaurantCommand command);
 }

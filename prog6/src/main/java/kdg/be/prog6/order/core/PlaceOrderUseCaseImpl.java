@@ -14,10 +14,14 @@ import kdg.be.prog6.order.port.out.LoadDishInfoPort;
 import kdg.be.prog6.order.port.out.LoadRestaurantInfoPort;
 import kdg.be.prog6.common.Address;
 import kdg.be.prog6.common.Coordinates;
+import kdg.be.prog6.common.events.payload.TimeRangePayload;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
+import java.time.DayOfWeek;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -32,6 +36,7 @@ public class PlaceOrderUseCaseImpl implements PlaceOrderUseCase {
     private final GeocodingPort geocodingPort;
     private final LoadDishInfoPort dishInfoPort;
     private final ApplicationEventPublisher eventPublisher;
+    private final Clock clock;
 
     public PlaceOrderUseCaseImpl(SaveOrderPort saveOrderPort,
                                  LoadDishAvailabilityPort dishAvailabilityPort,
@@ -39,7 +44,8 @@ public class PlaceOrderUseCaseImpl implements PlaceOrderUseCase {
                                  LoadRestaurantAddressPort restaurantAddressPort,
                                  GeocodingPort geocodingPort,
                                  LoadDishInfoPort dishInfoPort,
-                                 ApplicationEventPublisher eventPublisher) {
+                                 ApplicationEventPublisher eventPublisher,
+                                 Clock clock) {
         this.saveOrderPort = saveOrderPort;
         this.dishAvailabilityPort = dishAvailabilityPort;
         this.restaurantInfoPort = restaurantInfoPort;
@@ -47,22 +53,38 @@ public class PlaceOrderUseCaseImpl implements PlaceOrderUseCase {
         this.geocodingPort = geocodingPort;
         this.dishInfoPort = dishInfoPort;
         this.eventPublisher = eventPublisher;
+        this.clock = clock;
     }
 
     @Override
     @Transactional
     public OrderDto placeOrder(PlaceOrderCommand command) {
-        boolean open = restaurantInfoPort.isRestaurantOpen(command.restaurantId()).orElse(false);
-        if (!open) {
+        boolean manuallyOpen = restaurantInfoPort.isRestaurantOpen(command.restaurantId()).orElse(false);
+        if (!manuallyOpen) {
             throw new InvalidBasketException("Restaurant is closed");
+        }
+
+        Map<DayOfWeek, TimeRangePayload> openingHours = restaurantInfoPort.findOpeningHours(command.restaurantId())
+                .orElse(Map.of());
+
+        LocalTime now = LocalTime.now(clock);
+        DayOfWeek today = DayOfWeek.from(clock.instant().atZone(clock.getZone()));
+
+        TimeRangePayload todayHours = openingHours.get(today);
+
+        if (todayHours == null || now.isBefore(todayHours.open()) || now.isAfter(todayHours.close())) {
+            throw new InvalidBasketException("Restaurant is currently outside of opening hours");
         }
 
         List<UUID> dishIds = command.basket() == null ? List.of() :
                 command.basket().stream().map(PlaceOrderCommand.BasketItem::dishId).toList();
         if (!dishIds.isEmpty()) {
-            var availableIds = dishAvailabilityPort.findAvailableDishIds(command.restaurantId(), dishIds);
-            if (!availableIds.containsAll(dishIds)) {
-                throw new InvalidBasketException("One or more dishes are not available");
+            var dishStatuses = dishAvailabilityPort.getDishStatuses(command.restaurantId(), dishIds);
+            for (UUID dishId : dishIds) {
+                String status = dishStatuses.get(dishId);
+                if (!"PUBLISHED".equals(status)) {
+                    throw new InvalidBasketException("Dish " + dishId + " is not available for ordering.");
+                }
             }
         }
 
@@ -72,9 +94,9 @@ public class PlaceOrderUseCaseImpl implements PlaceOrderUseCase {
             throw new InvalidBasketException("One or more dishes are unknown for this restaurant");
         }
 
-        String fullPickupAddress = restaurantAddressPort.findAddress(command.restaurantId())
+        Address pickupAddress = restaurantAddressPort.findAddress(command.restaurantId())
                 .orElseThrow(() -> new InvalidBasketException("Unknown restaurant"));
-        Address pickupAddress = new Address(fullPickupAddress, null, null, null, null);
+        String fullPickupAddress = formatAddress(pickupAddress);
         Coordinates pickupCoordinates = geocodingPort.geocode(fullPickupAddress)
                 .orElse(new Coordinates(0, 0));
 
@@ -82,8 +104,8 @@ public class PlaceOrderUseCaseImpl implements PlaceOrderUseCase {
                 command.restaurantId(),
                 pickupAddress,
                 pickupCoordinates,
-                command.dropoffAddress(),
-                command.dropoffCoordinates(),
+                command.deliveryAddress(),
+                command.deliveryCoordinates(),
                 command.customerName(),
                 command.customerEmail(),
                 command.basket() == null ? java.util.List.of() : command.basket().stream()
@@ -98,5 +120,19 @@ public class PlaceOrderUseCaseImpl implements PlaceOrderUseCase {
         newOrder.getDomainEvents().forEach(eventPublisher::publishEvent);
         newOrder.getDomainEvents().clear();
         return OrderDtoMapper.toDto(newOrder);
+    }
+
+    private static String formatAddress(Address a) {
+        if (a == null) return "";
+        StringBuilder sb = new StringBuilder();
+        if (a.street() != null) sb.append(a.street());
+        if (a.houseNumber() != null) sb.append(" ").append(a.houseNumber());
+        if (a.postalCode() != null || a.city() != null) {
+            sb.append(", ");
+            if (a.postalCode() != null) sb.append(a.postalCode()).append(" ");
+            if (a.city() != null) sb.append(a.city());
+        }
+        if (a.country() != null) sb.append(", ").append(a.country());
+        return sb.toString();
     }
 }

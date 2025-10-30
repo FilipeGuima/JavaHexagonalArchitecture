@@ -1,5 +1,6 @@
 package kdg.be.prog6.restaurant.adapter.in.response;
 
+import kdg.be.prog6.common.Address;
 import kdg.be.prog6.restaurant.domain.Cuisine;
 import kdg.be.prog6.restaurant.domain.TimeRange;
 
@@ -12,7 +13,7 @@ import java.util.UUID;
 public record RestaurantDto(
         UUID restaurantId,
         String name,
-        String address,
+        Address address,
         String url,
         Duration defaultPreparationTime,
         Cuisine cuisine,

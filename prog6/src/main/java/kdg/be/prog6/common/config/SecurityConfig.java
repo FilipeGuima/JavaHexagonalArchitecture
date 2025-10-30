@@ -38,7 +38,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/restaurants", "/restaurants/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/orders").permitAll()
                         .requestMatchers(HttpMethod.GET, "/orders/estimate").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/orders/*").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/orders/*/status").permitAll()
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(mgmt -> mgmt.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -76,4 +76,3 @@ class KeycloakRealmRoleConverter implements Converter<Jwt, Collection<GrantedAut
                 .collect(Collectors.toList());
     }
 }
-

@@ -7,14 +7,14 @@ import kdg.be.prog6.order.port.in.*;
 import kdg.be.prog6.common.exceptions.InvalidCoordinatesException;
 import kdg.be.prog6.common.Address;
 import kdg.be.prog6.common.Coordinates;
+import kdg.be.prog6.order.domain.exceptions.InvalidBasketException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-
+import kdg.be.prog6.order.adapter.in.response.OrderTrackingDto;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @RestController
 public class OrderController {
@@ -25,9 +25,8 @@ public class OrderController {
     private final MarkOrderReadyUseCase markOrderReadyUseCase;
     private final FindOrderByIdQuery findOrderByIdQuery;
     private final FindAllOrdersQuery findAllOrdersQuery;
-    private final MarkOrderPickedUpUseCase markOrderPickedUpUseCase;
-    private final MarkOrderDeliveredUseCase markOrderDeliveredUseCase;
     private final EstimateDeliveryTimeQuery estimateDeliveryTimeQuery;
+    private final FindOrderStatusQuery findOrderStatusQuery;
 
     public OrderController(PlaceOrderUseCase placeOrderUseCase,
                            AcceptOrderUseCase acceptOrderUseCase,
@@ -35,18 +34,16 @@ public class OrderController {
                            MarkOrderReadyUseCase markOrderReadyUseCase,
                            FindOrderByIdQuery findOrderByIdQuery,
                            FindAllOrdersQuery findAllOrdersQuery,
-                           MarkOrderPickedUpUseCase markOrderPickedUpUseCase,
-                           MarkOrderDeliveredUseCase markOrderDeliveredUseCase,
-                           EstimateDeliveryTimeQuery estimateDeliveryTimeQuery) {
+                           EstimateDeliveryTimeQuery estimateDeliveryTimeQuery,
+                           FindOrderStatusQuery findOrderStatusQuery) {
         this.placeOrderUseCase = placeOrderUseCase;
         this.acceptOrderUseCase = acceptOrderUseCase;
         this.rejectOrderUseCase = rejectOrderUseCase;
         this.markOrderReadyUseCase = markOrderReadyUseCase;
         this.findOrderByIdQuery = findOrderByIdQuery;
         this.findAllOrdersQuery = findAllOrdersQuery;
-        this.markOrderPickedUpUseCase = markOrderPickedUpUseCase;
-        this.markOrderDeliveredUseCase = markOrderDeliveredUseCase;
         this.estimateDeliveryTimeQuery = estimateDeliveryTimeQuery;
+        this.findOrderStatusQuery = findOrderStatusQuery;
     }
 
     @PostMapping("/orders")
@@ -57,13 +54,13 @@ public class OrderController {
                             .map(i -> new PlaceOrderCommand.BasketItem(i.dishId(), i.quantity()))
                             .toList();
             var address = new Address(
-                    request.dropoffStreet(),
-                    request.dropoffHouseNumber(),
-                    request.dropoffPostalCode(),
-                    request.dropoffCity(),
-                    request.dropoffCountry()
+                    request.deliveryStreet(),
+                    request.deliveryHouseNumber(),
+                    request.deliveryPostalCode(),
+                    request.deliveryCity(),
+                    request.deliveryCountry()
             );
-            var coords = new Coordinates(request.dropoffLat(), request.dropoffLng());
+            var coords = new Coordinates(request.deliveryLat(), request.deliveryLng());
             var cmd = new PlaceOrderCommand(
                     request.restaurantId(),
                     request.customerName(),
@@ -74,9 +71,7 @@ public class OrderController {
             );
             OrderDto order = placeOrderUseCase.placeOrder(cmd);
             return ResponseEntity.ok(order);
-        } catch (InvalidCoordinatesException e) {
-            return ResponseEntity.badRequest().build();
-        } catch (kdg.be.prog6.order.domain.exceptions.InvalidBasketException e) {
+        } catch (InvalidCoordinatesException | InvalidBasketException e) {
             return ResponseEntity.badRequest().build();
         }
     }
@@ -87,10 +82,19 @@ public class OrderController {
         return ResponseEntity.ok(dtos);
     }
 
+    @PreAuthorize("hasAuthority('owner') and @orderOwnershipSecurity.isOwner(authentication.name, #orderId)")
     @GetMapping("/orders/{orderId}")
     public ResponseEntity<OrderDto> findById(@PathVariable UUID orderId) {
         Optional<OrderDto> order = findOrderByIdQuery.findById(orderId);
         return order.map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/orders/{orderId}/status")
+    public ResponseEntity<kdg.be.prog6.order.adapter.in.response.OrderTrackingDto> getStatus(@PathVariable UUID orderId) {
+        Optional<OrderTrackingDto> statusDto = findOrderStatusQuery.findOrderStatus(orderId);
+        return statusDto
+                .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
@@ -129,36 +133,6 @@ public class OrderController {
     public ResponseEntity<OrderDto> markReady(@PathVariable UUID orderId) {
         try {
             OrderDto order = markOrderReadyUseCase.markReady(new MarkOrderReadyCommand(orderId));
-            return ResponseEntity.ok(order);
-        } catch (kdg.be.prog6.order.domain.exceptions.OrderNotFoundException e) {
-            return ResponseEntity.notFound().build();
-        } catch (kdg.be.prog6.order.domain.exceptions.InvalidOrderStatusTransitionException e) {
-            return ResponseEntity.badRequest().build();
-        } catch (Exception e) {
-            return ResponseEntity.status(500).build();
-        }
-    }
-
-    @PreAuthorize("hasAuthority('owner') and @orderOwnershipSecurity.isOwner(authentication.name, #orderId)")
-    @PostMapping("/orders/{orderId}/dispatch")
-    public ResponseEntity<OrderDto> dispatch(@PathVariable UUID orderId) {
-        try {
-            OrderDto order = markOrderPickedUpUseCase.markPickedUp(orderId);
-            return ResponseEntity.ok(order);
-        } catch (kdg.be.prog6.order.domain.exceptions.OrderNotFoundException e) {
-            return ResponseEntity.notFound().build();
-        } catch (kdg.be.prog6.order.domain.exceptions.InvalidOrderStatusTransitionException e) {
-            return ResponseEntity.badRequest().build();
-        } catch (Exception e) {
-            return ResponseEntity.status(500).build();
-        }
-    }
-
-    @PreAuthorize("hasAuthority('owner') and @orderOwnershipSecurity.isOwner(authentication.name, #orderId)")
-    @PostMapping("/orders/{orderId}/deliver")
-    public ResponseEntity<OrderDto> deliver(@PathVariable UUID orderId) {
-        try {
-            OrderDto order = markOrderDeliveredUseCase.markDelivered(orderId);
             return ResponseEntity.ok(order);
         } catch (kdg.be.prog6.order.domain.exceptions.OrderNotFoundException e) {
             return ResponseEntity.notFound().build();

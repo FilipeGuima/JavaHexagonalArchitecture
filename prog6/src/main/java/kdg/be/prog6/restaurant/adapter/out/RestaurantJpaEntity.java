@@ -14,7 +14,16 @@ public class RestaurantJpaEntity {
     private UUID id;
     private UUID ownerId;
     private String name;
-    private String address;
+    @Column(name = "street")
+    private String street;
+    @Column(name = "house_number")
+    private String houseNumber;
+    @Column(name = "postal_code")
+    private String postalCode;
+    @Column(name = "city")
+    private String city;
+    @Column(name = "country")
+    private String country;
     private String url;
     private String contactEmail;
     @Enumerated(EnumType.STRING)
@@ -38,7 +47,11 @@ public class RestaurantJpaEntity {
             UUID id,
             UUID ownerId,
             String name,
-            String address,
+            String street,
+            String houseNumber,
+            String postalCode,
+            String city,
+            String country,
             String url,
             String contactEmail,
             Cuisine cuisine,
@@ -50,7 +63,11 @@ public class RestaurantJpaEntity {
         this.id = id;
         this.ownerId = ownerId;
         this.name = name;
-        this.address = address;
+        this.street = street;
+        this.houseNumber = houseNumber;
+        this.postalCode = postalCode;
+        this.city = city;
+        this.country = country;
         this.url = url;
         this.contactEmail = contactEmail;
         this.cuisine = cuisine;
@@ -63,13 +80,16 @@ public class RestaurantJpaEntity {
     public UUID getOwnerId() { return ownerId; }
     public void setOwnerId(UUID ownerId) { this.ownerId = ownerId; }
 
-    public String getAddress() {
-        return address;
-    }
-
-    public void setAddress(String address) {
-        this.address = address;
-    }
+    public String getStreet() { return street; }
+    public void setStreet(String street) { this.street = street; }
+    public String getHouseNumber() { return houseNumber; }
+    public void setHouseNumber(String houseNumber) { this.houseNumber = houseNumber; }
+    public String getPostalCode() { return postalCode; }
+    public void setPostalCode(String postalCode) { this.postalCode = postalCode; }
+    public String getCity() { return city; }
+    public void setCity(String city) { this.city = city; }
+    public String getCountry() { return country; }
+    public void setCountry(String country) { this.country = country; }
 
     public Cuisine getCuisine() {
         return cuisine;

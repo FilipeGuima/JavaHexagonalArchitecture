@@ -51,6 +51,9 @@ public class OrderJpaEntity {
     private Instant createdAt;
     private Instant updatedAt;
 
+    @Column(name = "rejection_reason")
+    private String rejectionReason;
+
     protected OrderJpaEntity() {}
 
     public OrderJpaEntity(
@@ -75,7 +78,8 @@ public class OrderJpaEntity {
             List<OrderItemEmbeddable> items,
             String status,
             Instant createdAt,
-            Instant updatedAt
+            Instant updatedAt,
+            String rejectionReason
     ) {
         this.id = id;
         this.restaurantId = restaurantId;
@@ -99,6 +103,7 @@ public class OrderJpaEntity {
         this.status = status;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+        this.rejectionReason = rejectionReason;
     }
 
     public UUID getId() { return id; }
@@ -156,4 +161,7 @@ public class OrderJpaEntity {
     public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
     public void setUpdatedAt(Instant updatedAt) { this.updatedAt = updatedAt; }
+
+    public String getRejectionReason() { return rejectionReason; }
+    public void setRejectionReason(String rejectionReason) { this.rejectionReason = rejectionReason; }
 }

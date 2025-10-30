@@ -9,9 +9,6 @@ public class RabbitMQTopology {
 
     public static final String KDG_EVENTS_EXCHANGE = "kdg.events";
 
-    public static final String ORDER_ACCEPTED_ROUTING = "restaurant.*.order.accepted.v1";
-    public static final String ORDER_READY_ROUTING = "restaurant.*.order.ready.v1";
-
     public static final String ORDER_PICKED_UP_ROUTING = "delivery.*.order.pickedup.v1";
     public static final String ORDER_DELIVERED_ROUTING = "delivery.*.order.delivered.v1";
     public static final String ORDER_LOCATION_ROUTING = "delivery.*.order.location.v1";
@@ -31,6 +28,7 @@ public class RabbitMQTopology {
     public Queue orderPickedUpQueue() {
         return QueueBuilder.durable(ORDER_PICKED_UP_QUEUE).build();
     }
+
 
     @Bean
     public Queue orderDeliveredQueue() {
@@ -62,4 +60,5 @@ public class RabbitMQTopology {
                 .to(kdgEventsExchange)
                 .with(ORDER_LOCATION_ROUTING);
     }
+
 }

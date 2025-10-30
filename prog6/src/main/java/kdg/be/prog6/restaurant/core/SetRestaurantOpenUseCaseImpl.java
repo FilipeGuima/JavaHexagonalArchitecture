@@ -1,6 +1,6 @@
 package kdg.be.prog6.restaurant.core;
 
-import kdg.be.prog6.restaurant.adapter.in.response.RestaurantDto;
+import kdg.be.prog6.restaurant.adapter.in.response.OwnerRestaurantDto;
 import kdg.be.prog6.restaurant.domain.Restaurant;
 import kdg.be.prog6.restaurant.domain.RestaurantId;
 import kdg.be.prog6.restaurant.domain.exceptions.RestaurantNotFoundException;
@@ -33,7 +33,7 @@ public class SetRestaurantOpenUseCaseImpl implements SetRestaurantOpenUseCase {
 
     @Override
     @Transactional
-    public RestaurantDto setRestaurantOpen(SetRestaurantOpenCommand command) throws RestaurantNotFoundException {
+    public OwnerRestaurantDto setRestaurantOpen(SetRestaurantOpenCommand command) throws RestaurantNotFoundException {
         RestaurantId restaurantId = RestaurantId.of(command.restaurantId());
         Restaurant restaurant = loadRestaurantPort.loadById(restaurantId)
                 .orElseThrow(() -> new RestaurantNotFoundException(String.format("Restaurant with ID %s was not found", restaurantId.uuid())));
@@ -51,6 +51,6 @@ public class SetRestaurantOpenUseCaseImpl implements SetRestaurantOpenUseCase {
         restaurant.getDomainEvents().clear();
         logger.info("Restaurant {} is now {}", restaurantId.uuid(), restaurant.isOpen() ? "OPEN" : "CLOSED");
 
-        return RestaurantDtoMapper.toDto(restaurant);
+        return OwnerRestaurantDtoMapper.toDto(restaurant);
     }
 }

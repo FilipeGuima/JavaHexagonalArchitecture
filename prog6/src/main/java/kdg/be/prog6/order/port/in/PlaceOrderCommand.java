@@ -13,16 +13,16 @@ public record PlaceOrderCommand(
         UUID restaurantId,
         String customerName,
         String customerEmail,
-        Address dropoffAddress,
-        Coordinates dropoffCoordinates,
+        Address deliveryAddress,
+        Coordinates deliveryCoordinates,
         List<BasketItem> basket
 ) {
     public PlaceOrderCommand {
         Assert.notNull(restaurantId, "restaurantId is required");
         Assert.hasText(customerName, "customerName is required");
         Assert.hasText(customerEmail, "customerEmail is required");
-        Assert.notNull(dropoffAddress, "dropoffAddress is required");
-        Assert.notNull(dropoffCoordinates, "dropoffCoordinates is required");
+        Assert.notNull(deliveryAddress, "deliveryAddress is required");
+        Assert.notNull(deliveryCoordinates, "deliveryCoordinates is required");
         if (basket == null || basket.isEmpty()) {
             throw new InvalidBasketException("Basket must contain at least one item");
         }

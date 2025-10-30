@@ -6,6 +6,7 @@ import kdg.be.prog6.restaurant.domain.Restaurant;
 import kdg.be.prog6.restaurant.domain.RestaurantId;
 import kdg.be.prog6.restaurant.domain.Type;
 import kdg.be.prog6.restaurant.domain.FoodTag;
+import kdg.be.prog6.restaurant.domain.DishStatus;
 import kdg.be.prog6.restaurant.port.in.FindMenuQuery;
 import kdg.be.prog6.restaurant.port.out.LoadRestaurantPort;
 import org.springframework.stereotype.Service;
@@ -35,7 +36,8 @@ public class FindMenuQueryImpl implements FindMenuQuery {
         }
 
         Restaurant restaurant = restaurantOpt.get();
-        Stream<Dish> menuStream = restaurant.getMenu().stream();
+        Stream<Dish> menuStream = restaurant.getMenu().stream()
+                .filter(dish -> dish.getStatus() == DishStatus.PUBLISHED || dish.getStatus() == DishStatus.OUT_OF_STOCK);
 
         if (criteria.type().isPresent()) {
             Type type = criteria.type().get();

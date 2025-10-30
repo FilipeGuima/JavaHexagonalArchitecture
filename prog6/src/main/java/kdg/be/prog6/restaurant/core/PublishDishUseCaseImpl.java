@@ -1,6 +1,6 @@
 package kdg.be.prog6.restaurant.core;
 
-import kdg.be.prog6.restaurant.adapter.in.response.RestaurantDto;
+import kdg.be.prog6.restaurant.adapter.in.response.OwnerRestaurantDto;
 import kdg.be.prog6.restaurant.domain.DishId;
 import kdg.be.prog6.restaurant.domain.Restaurant;
 import kdg.be.prog6.restaurant.domain.RestaurantId;
@@ -35,7 +35,7 @@ public class PublishDishUseCaseImpl implements PublishDishUseCase {
 
     @Override
     @Transactional
-    public RestaurantDto publishDish(PublishDishCommand command)
+    public OwnerRestaurantDto publishDish(PublishDishCommand command)
             throws RestaurantNotFoundException, TooManyPublishedDishesException, IllegalStateException {
 
         RestaurantId restaurantId = RestaurantId.of(command.restaurantId());
@@ -50,6 +50,6 @@ public class PublishDishUseCaseImpl implements PublishDishUseCase {
         restaurant.getDomainEvents().clear();
         logger.info("Published dish {} for restaurant {}", command.dishId(), restaurantId.uuid());
 
-        return RestaurantDtoMapper.toDto(restaurant);
+        return OwnerRestaurantDtoMapper.toDto(restaurant);
     }
 }

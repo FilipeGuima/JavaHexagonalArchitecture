@@ -1,6 +1,6 @@
 package kdg.be.prog6.restaurant.core;
 
-import kdg.be.prog6.restaurant.adapter.in.response.RestaurantDto;
+import kdg.be.prog6.restaurant.adapter.in.response.OwnerRestaurantDto;
 import kdg.be.prog6.restaurant.domain.Restaurant;
 import kdg.be.prog6.restaurant.domain.RestaurantId;
 import kdg.be.prog6.restaurant.domain.exceptions.RestaurantNotFoundException;
@@ -33,7 +33,7 @@ public class MarkDishOutOfStockUseCaseImpl implements MarkDishOutOfStockUseCase 
 
     @Override
     @Transactional
-    public RestaurantDto markOutOfStock(MarkDishOutOfStockCommand command) throws RestaurantNotFoundException {
+    public OwnerRestaurantDto markOutOfStock(MarkDishOutOfStockCommand command) throws RestaurantNotFoundException {
         RestaurantId restaurantId = RestaurantId.of(command.restaurantId());
         Restaurant restaurant = loadRestaurantPort.loadById(restaurantId)
                 .orElseThrow(() -> new RestaurantNotFoundException(String.format("Restaurant with ID %s was not found", restaurantId.uuid())));
@@ -46,6 +46,6 @@ public class MarkDishOutOfStockUseCaseImpl implements MarkDishOutOfStockUseCase 
         restaurant.getDomainEvents().clear();
         logger.info("Marked dish {} as OUT_OF_STOCK for restaurant {}", command.dishId(), restaurantId.uuid());
 
-        return RestaurantDtoMapper.toDto(restaurant);
+        return OwnerRestaurantDtoMapper.toDto(restaurant);
     }
 }

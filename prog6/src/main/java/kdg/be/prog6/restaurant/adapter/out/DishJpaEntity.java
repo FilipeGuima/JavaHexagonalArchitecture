@@ -12,6 +12,7 @@ import java.util.List;
 @Embeddable
 public class DishJpaEntity {
     @Embedded
+    @AttributeOverride(name = "uuid", column = @Column(name = "dish_id"))
     private DishId dishId;
 
     private String dishName;

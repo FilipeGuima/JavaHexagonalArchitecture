@@ -4,7 +4,11 @@ import java.util.Map;
 
 public record OpenRestaurantRequest(
         String name,
-        String fullAddress,
+        String street,
+        String houseNumber,
+        String postalCode,
+        String city,
+        String country,
         String contactEmail,
         String pictureUrls,
         long defaultPreparationTimeInMinutes,

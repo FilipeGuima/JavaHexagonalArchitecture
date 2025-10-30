@@ -1,6 +1,6 @@
 package kdg.be.prog6.restaurant.core;
 
-import kdg.be.prog6.restaurant.adapter.in.response.RestaurantDto;
+import kdg.be.prog6.restaurant.adapter.in.response.OwnerRestaurantDto;
 import kdg.be.prog6.restaurant.domain.Restaurant;
 import kdg.be.prog6.restaurant.domain.exceptions.OwnerAlreadyHasRestaurantException;
 import kdg.be.prog6.restaurant.port.in.OpenRestaurantCommand;
@@ -31,7 +31,7 @@ public class OpenRestaurantUseCaseImpl implements OpenRestaurantUseCase {
 
     @Override
     @Transactional
-    public RestaurantDto openRestaurant(OpenRestaurantCommand command) {
+    public OwnerRestaurantDto openRestaurant(OpenRestaurantCommand command) {
 
         if (loadRestaurantPort.loadByOwnerId(command.ownerId()).isPresent()) {
             throw new OwnerAlreadyHasRestaurantException(command.ownerId());
@@ -55,6 +55,6 @@ public class OpenRestaurantUseCaseImpl implements OpenRestaurantUseCase {
 
         logger.info("Opened new restaurant: {}", restaurant.getName());
 
-        return RestaurantDtoMapper.toDto(restaurant);
+        return OwnerRestaurantDtoMapper.toDto(restaurant);
     }
 }

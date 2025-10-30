@@ -2,6 +2,7 @@ package kdg.be.prog6;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.amqp.rabbit.annotation.EnableRabbit;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.context.event.ApplicationStartedEvent;
 import org.springframework.context.event.EventListener;
@@ -11,6 +12,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 
 @Modulith
 @EnableScheduling
+@EnableRabbit
 public class KeepDishesGoingApplication {
 
     private static final Logger log = LoggerFactory.getLogger(KeepDishesGoingApplication.class);

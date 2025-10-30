@@ -1,5 +1,6 @@
 package kdg.be.prog6.restaurant.port.in;
 
+import kdg.be.prog6.common.Address;
 import kdg.be.prog6.restaurant.domain.Cuisine;
 import kdg.be.prog6.restaurant.domain.TimeRange;
 
@@ -11,7 +12,7 @@ import java.util.UUID;
 public record OpenRestaurantCommand(
         UUID ownerId,
         String name,
-        String fullAddress,
+        Address fullAddress,
         String contactEmail,
         String pictureUrls,
         Duration defaultPreparationTime,

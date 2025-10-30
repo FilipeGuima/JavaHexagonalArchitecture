@@ -9,7 +9,6 @@ import kdg.be.prog6.order.port.in.MarkOrderPickedUpUseCase;
 import kdg.be.prog6.order.port.in.UpdateOrderLocationUseCase;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.amqp.AmqpRejectAndDontRequeueException;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.stereotype.Component;
@@ -63,6 +62,7 @@ public class DeliveryEventListener {
     }
 
     @RabbitListener(queues = RabbitMQTopology.ORDER_LOCATION_QUEUE)
+    @Transactional
     public void onLocation(@Payload OrderLocationMessage message) {
         UUID orderId = message.orderId();
         var loc = message.location();

@@ -1,10 +1,15 @@
 package kdg.be.prog6.order.adapter.out;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Table;
 
+import java.util.Set;
 import java.util.UUID;
 
 @Entity
@@ -27,6 +32,10 @@ public class RestaurantInfoProjectionJpaEntity {
     @Column(name = "address")
     private String address;
 
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "restaurant_info_opening_hours", joinColumns = @JoinColumn(name = "restaurant_id"), schema = "ordering")
+    private Set<OpeningHourProjectionEmbeddable> openingHours;
+
     protected RestaurantInfoProjectionJpaEntity() {}
 
     public RestaurantInfoProjectionJpaEntity(UUID restaurantId, UUID ownerId, int defaultPreparationMinutes, boolean open) {
@@ -41,6 +50,11 @@ public class RestaurantInfoProjectionJpaEntity {
         this.address = address;
     }
 
+    public RestaurantInfoProjectionJpaEntity(UUID restaurantId, UUID ownerId, int defaultPreparationMinutes, boolean open, String address, Set<OpeningHourProjectionEmbeddable> openingHours) {
+        this(restaurantId, ownerId, defaultPreparationMinutes, open, address);
+        this.openingHours = openingHours;
+    }
+
     public UUID getRestaurantId() { return restaurantId; }
     public UUID getOwnerId() { return ownerId; }
     public int getDefaultPreparationMinutes() { return defaultPreparationMinutes; }
@@ -52,4 +66,7 @@ public class RestaurantInfoProjectionJpaEntity {
     public void setDefaultPreparationMinutes(int defaultPreparationMinutes) { this.defaultPreparationMinutes = defaultPreparationMinutes; }
     public void setOpen(boolean open) { this.open = open; }
     public void setAddress(String address) { this.address = address; }
+
+    public Set<OpeningHourProjectionEmbeddable> getOpeningHours() { return openingHours; }
+    public void setOpeningHours(Set<OpeningHourProjectionEmbeddable> openingHours) { this.openingHours = openingHours; }
 }

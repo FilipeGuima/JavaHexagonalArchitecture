@@ -48,14 +48,15 @@ Authorization: Bearer {{access_token_ownerA}}
 Content-Type: application/json
 
 {
-  "name": "Owner A's Test Cafe",
-  "fullAddress": "123 Auth Street, Testville",
-  "contactEmail": "ownera@example.com",
-  "pictureUrls": "http://example.com/pic.jpg",
-  "defaultPreparationTimeInMinutes": 15,
-  "cuisine": "ITALIAN",
+  "name": "The Gilded Truffle",
+  "fullAddress": "123 Culinary Lane, Foodville",
+  "contactEmail": "contact@gildedtruffle.com",
+  "pictureUrls": "http://example.com/truffle.jpg",
+  "defaultPreparationTimeInMinutes": 25,
+  "cuisine": "FRENCH",
   "openingHours": {
-    "MONDAY": "09:00-17:00"
+    "MONDAY": { "open": "18:00", "close": "22:00" },
+    "FRIDAY": { "open": "17:00", "close": "23:00" }
   }
 }
 
@@ -83,7 +84,7 @@ Authorization: Bearer {{access_token_ownerA}}
 Content-Type: application/json
 
 {
-  "open": false
+  "open": true
 }
 
 ### ---
@@ -98,10 +99,13 @@ Content-Type: application/json
   "restaurantId": "{{restaurant_id_ownerA}}",
   "customerName": "Test Customer",
   "customerEmail": "customer@example.com",
-  "pickupAddress": {"street": "Kitchen St", "houseNumber": "1", "postalCode": "1000", "city": "City"},
-  "pickupCoordinates": {"latitude": 50.85, "longitude": 4.35},
-  "dropoffAddress": {"street": "Customer Ave", "houseNumber": "99", "postalCode": "1000", "city": "City"},
-  "dropoffCoordinates": {"latitude": 50.86, "longitude": 4.36},
+  "deliveryStreet": "Customer Ave",
+  "deliveryHouseNumber": "99",
+  "deliveryPostalCode": "1000",
+  "deliveryCity": "City",
+  "deliveryCountry": "Belgium",
+  "deliveryLat": 50.86,
+  "deliveryLng": 4.36,
   "basket": []
 }
 

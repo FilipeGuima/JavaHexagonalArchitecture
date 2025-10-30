@@ -4,7 +4,7 @@ import kdg.be.prog6.order.port.out.LoadDishAvailabilityPort;
 import org.springframework.stereotype.Component;
 
 import java.util.Collection;
-import java.util.Set;
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -17,13 +17,9 @@ public class DishAvailabilityProjectionAdapter implements LoadDishAvailabilityPo
         this.repository = repository;
     }
 
-    @Override
-    public Set<UUID> findAvailableDishIds(UUID restaurantId, Collection<UUID> dishIds) {
+    public Map<UUID, String> getDishStatuses(UUID restaurantId, Collection<UUID> dishIds) {
         return repository.findAllByRestaurantIdAndDishIds(restaurantId, dishIds)
                 .stream()
-                .filter(DishAvailabilityProjectionJpaEntity::isAvailable)
-                .map(DishAvailabilityProjectionJpaEntity::getDishId)
-                .collect(Collectors.toSet());
+                .collect(Collectors.toMap(DishAvailabilityProjectionJpaEntity::getDishId, DishAvailabilityProjectionJpaEntity::getStatus));
     }
 }
-

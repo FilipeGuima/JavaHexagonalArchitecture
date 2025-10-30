@@ -44,21 +44,20 @@ public class DishAvailabilityProjectionJpaEntity {
     @EmbeddedId
     private Key id;
 
-    @Column(name = "available", nullable = false)
-    private boolean available;
+    @Column(name = "status", nullable = false)
+    private String status;
 
     public DishAvailabilityProjectionJpaEntity() {}
 
-    public DishAvailabilityProjectionJpaEntity(UUID restaurantId, UUID dishId, boolean available) {
+    public DishAvailabilityProjectionJpaEntity(UUID restaurantId, UUID dishId, String status) {
         this.id = new Key(restaurantId, dishId);
-        this.available = available;
+        this.status = status;
     }
 
     public UUID getRestaurantId() { return id != null ? id.restaurantId : null; }
     public UUID getDishId() { return id != null ? id.dishId : null; }
-    public boolean isAvailable() { return available; }
+    public String getStatus() { return status; }
 
     public void setId(Key id) { this.id = id; }
-    public void setAvailable(boolean available) { this.available = available; }
+    public void setStatus(String status) { this.status = status; }
 }
-

@@ -1,14 +1,18 @@
 package kdg.be.prog6.restaurant.domain;
 
+import kdg.be.prog6.common.Address;
 import kdg.be.prog6.common.events.*;
+import kdg.be.prog6.common.events.payload.AddressPayload;
 import kdg.be.prog6.common.events.payload.TimeRangePayload;
 import kdg.be.prog6.restaurant.domain.exceptions.DishNameNotUniqueException;
 import kdg.be.prog6.restaurant.domain.exceptions.TooManyPublishedDishesException;
 import kdg.be.prog6.restaurant.domain.exceptions.DishNotFoundException;
 import kdg.be.prog6.restaurant.domain.exceptions.InvalidDishStatusTransitionException;
 
+import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -22,7 +26,7 @@ public class Restaurant {
     private RestaurantId restaurantId;
     private UUID ownerId;
     private String name;
-    private String address;
+    private Address address;
     private String url;
     private String contactEmail;
     private Cuisine cuisine;
@@ -35,15 +39,15 @@ public class Restaurant {
 
     private boolean open;
 
-    public static Restaurant create(UUID ownerId, String address, Cuisine cuisine, String name, String url, String contactEmail, Map<DayOfWeek, TimeRange> openingHours, Duration defaultPreparationTime) {
+    public static Restaurant create(UUID ownerId, Address address, Cuisine cuisine, String name, String url, String contactEmail, Map<DayOfWeek, TimeRange> openingHours, Duration defaultPreparationTime) {
         return new Restaurant(ownerId, address, cuisine, name, url, contactEmail, openingHours, defaultPreparationTime);
     }
 
-    public static Restaurant rehydrate(RestaurantId restaurantId, UUID ownerId, String name, String address, String url, String contactEmail, Cuisine cuisine, Map<DayOfWeek, TimeRange> openingHours, Duration defaultPreparationTime, List<Dish> menu, boolean open) {
+    public static Restaurant rehydrate(RestaurantId restaurantId, UUID ownerId, String name, Address address, String url, String contactEmail, Cuisine cuisine, Map<DayOfWeek, TimeRange> openingHours, Duration defaultPreparationTime, List<Dish> menu, boolean open) {
         return new Restaurant(restaurantId, ownerId, name, address, url, contactEmail, cuisine, openingHours, defaultPreparationTime, menu, open);
     }
 
-    private Restaurant(UUID ownerId, String address, Cuisine cuisine, String name, String url, String contactEmail, Map<DayOfWeek, TimeRange> openingHours, Duration defaultPreparationTime) {
+    private Restaurant(UUID ownerId, Address address, Cuisine cuisine, String name, String url, String contactEmail, Map<DayOfWeek, TimeRange> openingHours, Duration defaultPreparationTime) {
         this.restaurantId = RestaurantId.create();
         this.ownerId = ownerId;
         this.name = name;
@@ -64,13 +68,13 @@ public class Restaurant {
                         ));
 
         this.domainEvents.add(new RestaurantOpenedEvent(
-                this.ownerId, this.restaurantId.uuid(), this.name, this.address,
+                this.ownerId, this.restaurantId.uuid(), this.name, AddressPayload.fromDomain(this.address),
                 eventOpeningHours,
                 this.defaultPreparationTime
         ));
     }
 
-    public Restaurant(RestaurantId restaurantId, UUID ownerId, String name, String address, String url, String contactEmail, Cuisine cuisine, Map<DayOfWeek, TimeRange> openingHours, Duration defaultPreparationTime, List<Dish> menu, boolean open) {
+    public Restaurant(RestaurantId restaurantId, UUID ownerId, String name, Address address, String url, String contactEmail, Cuisine cuisine, Map<DayOfWeek, TimeRange> openingHours, Duration defaultPreparationTime, List<Dish> menu, boolean open) {
         this.restaurantId = restaurantId;
         this.ownerId = ownerId;
         this.name = name;
@@ -88,11 +92,10 @@ public class Restaurant {
         if (this.menu.stream().anyMatch(dish -> dish.getDishName().equalsIgnoreCase(newDish.getDishName()))) {
             throw new DishNameNotUniqueException("A dish with the name '" + newDish.getDishName() + "' already exists.");
         }
-
         this.menu.add(newDish);
 
         this.domainEvents.add(new DishAddedToDraftsEvent(
-                this.restaurantId.uuid(), newDish.getDishId().uuid(), newDish.getDishName()
+                this.restaurantId.uuid(), newDish.getDishId().uuid(), newDish.getDishName(), newDish.getPrice()
         ));
     }
 
@@ -118,11 +121,12 @@ public class Restaurant {
         this.menu.add(updatedDish);
 
         this.domainEvents.add(new DishDraftUpdatedEvent(
-                this.restaurantId.uuid(), updatedDish.getDishId().uuid(), updatedDish.getDishName()
+                this.restaurantId.uuid(), updatedDish.getDishId().uuid(), updatedDish.getDishName(), updatedDish.getPrice()
         ));
     }
 
     public void publishDish(DishId dishIdToPublish) {
+        BigDecimal beforeAvg = averagePublishedDishPrice();
         Dish dish = this.menu.stream()
                 .filter(d -> d.getDishId().equals(dishIdToPublish))
                 .findFirst()
@@ -142,12 +146,16 @@ public class Restaurant {
 
         dish.setStatus(DishStatus.PUBLISHED);
 
-        this.domainEvents.add(new DishBecameAvailableEvent(
-                this.restaurantId.uuid(), dish.getDishId().uuid(), dish.getDishName()
+        this.domainEvents.add(new DishPublishedEvent(
+                this.restaurantId.uuid(), dish.getDishId().uuid(), dish.getDishName(),dish.getPrice()
         ));
+
+        BigDecimal afterAvg = averagePublishedDishPrice();
+        emitAveragePriceChangedIfDifferent(beforeAvg, afterAvg);
     }
 
     public void unpublishDish(DishId dishIdToUnpublish) {
+        BigDecimal beforeAvg = averagePublishedDishPrice();
         Dish dish = this.menu.stream()
                 .filter(d -> d.getDishId().equals(dishIdToUnpublish))
                 .findFirst()
@@ -159,12 +167,16 @@ public class Restaurant {
 
         dish.setStatus(DishStatus.DRAFT);
 
-        this.domainEvents.add(new DishBecameUnavailableEvent(
+        this.domainEvents.add(new DishUnpublishedEvent(
                 this.restaurantId.uuid(), dish.getDishId().uuid(), dish.getDishName()
         ));
+
+        BigDecimal afterAvg = averagePublishedDishPrice();
+        emitAveragePriceChangedIfDifferent(beforeAvg, afterAvg);
     }
 
     public void markOutOfStock(DishId dishId) {
+        BigDecimal beforeAvg = averagePublishedDishPrice();
         Dish dish = this.menu.stream()
                 .filter(d -> d.getDishId().equals(dishId))
                 .findFirst()
@@ -176,12 +188,16 @@ public class Restaurant {
 
         dish.setStatus(DishStatus.OUT_OF_STOCK);
 
-        this.domainEvents.add(new DishBecameUnavailableEvent(
+        this.domainEvents.add(new DishMarkedOutOfStockEvent(
                 this.restaurantId.uuid(), dish.getDishId().uuid(), dish.getDishName()
         ));
+
+        BigDecimal afterAvg = averagePublishedDishPrice();
+        emitAveragePriceChangedIfDifferent(beforeAvg, afterAvg);
     }
 
     public void markBackInStock(DishId dishId) {
+        BigDecimal beforeAvg = averagePublishedDishPrice();
         Dish dish = this.menu.stream()
                 .filter(d -> d.getDishId().equals(dishId))
                 .findFirst()
@@ -201,13 +217,34 @@ public class Restaurant {
 
         dish.setStatus(DishStatus.PUBLISHED);
 
-        this.domainEvents.add(new DishBecameAvailableEvent(
-                this.restaurantId.uuid(), dish.getDishId().uuid(), dish.getDishName()
+        this.domainEvents.add(new DishPublishedEvent(
+                this.restaurantId.uuid(), dish.getDishId().uuid(), dish.getDishName(),dish.getPrice()
         ));
+
+        BigDecimal afterAvg = averagePublishedDishPrice();
+        emitAveragePriceChangedIfDifferent(beforeAvg, afterAvg);
     }
 
-    public void restockDish(DishId dishId) {
-        this.markBackInStock(dishId);
+    private void emitAveragePriceChangedIfDifferent(BigDecimal before, BigDecimal after) {
+        if (before == null) before = BigDecimal.ZERO;
+        if (after == null) after = BigDecimal.ZERO;
+        if (before.compareTo(after) != 0) {
+            this.domainEvents.add(new RestaurantAveragePriceUpdatedEvent(
+                    this.restaurantId.uuid(), Instant.now(), after
+            ));
+        }
+    }
+
+    private BigDecimal averagePublishedDishPrice() {
+        List<Dish> published = this.menu == null ? List.of() : this.menu.stream()
+                .filter(d -> d.getStatus() == DishStatus.PUBLISHED)
+                .collect(Collectors.toList());
+        if (published.isEmpty()) return BigDecimal.ZERO;
+        BigDecimal sum = published.stream()
+                .map(Dish::getPrice)
+                .filter(p -> p != null)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        return sum.divide(BigDecimal.valueOf(published.size()), 2, java.math.RoundingMode.HALF_UP);
     }
 
     public void openRestaurant() {
@@ -228,7 +265,7 @@ public class Restaurant {
     public Duration getDefaultPreparationTime() { return defaultPreparationTime; }
     public RestaurantId getRestaurantId() { return restaurantId; }
     public UUID getOwnerId() { return ownerId; }
-    public String getAddress() { return address; }
+    public Address getAddress() { return address; }
     public Cuisine getCuisine() { return cuisine; }
     public List<DomainEvent> getDomainEvents() { return domainEvents; }
     public String getName() { return name; }
@@ -239,7 +276,7 @@ public class Restaurant {
     @Override
     public String toString() {
         return "Restaurant{" +
-                "address='" + getAddress() + '\'' +
+                "address='" + (address != null ? address.street() + " " + address.houseNumber() + ", " + address.postalCode() + " " + address.city() + (address.country() != null ? ", " + address.country() : "") : null) + '\'' +
                 ", restaurantId=" + getRestaurantId() +
                 ", name='" + getName() + '\'' +
                 ", url='" + getUrl() + '\'' +

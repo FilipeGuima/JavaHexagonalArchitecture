@@ -1,6 +1,6 @@
 package kdg.be.prog6.restaurant.core;
 
-import kdg.be.prog6.restaurant.adapter.in.response.RestaurantDto;
+import kdg.be.prog6.restaurant.adapter.in.response.OwnerRestaurantDto;
 import kdg.be.prog6.restaurant.domain.Dish;
 import kdg.be.prog6.restaurant.domain.DishId;
 import kdg.be.prog6.restaurant.domain.DishStatus;
@@ -36,7 +36,7 @@ public class UpdateDraftDishUseCaseImpl implements UpdateDraftDishUseCase {
 
     @Override
     @Transactional
-    public RestaurantDto updateDraftDish(UpdateDraftDishCommand command)
+    public OwnerRestaurantDto updateDraftDish(UpdateDraftDishCommand command)
             throws RestaurantNotFoundException{
 
         RestaurantId restaurantId = RestaurantId.of(command.restaurantId());
@@ -62,6 +62,6 @@ public class UpdateDraftDishUseCaseImpl implements UpdateDraftDishUseCase {
         restaurant.getDomainEvents().clear();
         logger.info("Updated draft dish '{}' for restaurant {}", updatedDish.getDishName(), restaurantId.uuid());
 
-        return RestaurantDtoMapper.toDto(restaurant);
+        return OwnerRestaurantDtoMapper.toDto(restaurant);
     }
 }

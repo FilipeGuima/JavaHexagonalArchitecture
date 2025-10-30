@@ -3,8 +3,9 @@ package kdg.be.prog6.restaurant.adapter.in;
 import kdg.be.prog6.common.events.RestaurantOpenedEvent;
 import kdg.be.prog6.common.events.DishAddedToDraftsEvent;
 import kdg.be.prog6.common.events.DishDraftUpdatedEvent;
-import kdg.be.prog6.common.events.DishBecameAvailableEvent;
-import kdg.be.prog6.common.events.DishBecameUnavailableEvent;
+import kdg.be.prog6.common.events.DishPublishedEvent;
+import kdg.be.prog6.common.events.DishUnpublishedEvent;
+import kdg.be.prog6.common.events.DishMarkedOutOfStockEvent;
 import kdg.be.prog6.common.events.RestaurantClosedEvent;
 import kdg.be.prog6.common.events.RestaurantReopenedEvent;
 import kdg.be.prog6.common.events.payload.TimeRangePayload;
@@ -48,13 +49,18 @@ public class RestaurantEventListener {
     }
 
     @EventListener
-    public void on(DishBecameAvailableEvent event) {
-        log.info("Dish became available (published): restaurant={}, dishId={}, name={}", event.restaurantId(), event.dishId(), event.dishName());
+    public void on(DishPublishedEvent event) {
+        log.info("Dish published: restaurant={}, dishId={}, name={}", event.restaurantId(), event.dishId(), event.dishName());
     }
 
     @EventListener
-    public void on(DishBecameUnavailableEvent event) {
-        log.info("Dish became unavailable (unpublished/out-of-stock): restaurant={}, dishId={}, name={}", event.restaurantId(), event.dishId(), event.dishName());
+    public void on(DishUnpublishedEvent event) {
+        log.info("Dish unpublished: restaurant={}, dishId={}, name={}", event.restaurantId(), event.dishId(), event.dishName());
+    }
+
+    @EventListener
+    public void on(DishMarkedOutOfStockEvent event) {
+        log.info("Dish marked OUT_OF_STOCK: restaurant={}, dishId={}, name={}", event.restaurantId(), event.dishId(), event.dishName());
     }
 
     @EventListener

@@ -13,8 +13,8 @@ public record OrderAcceptedEvent(
         UUID eventId,
         @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
         LocalDateTime occurredAt,
-        UUID orderId,
         UUID restaurantId,
+        UUID orderId,
         AddressPayload pickupAddress,
         CoordinatesPayload pickupCoordinates,
         AddressPayload dropoffAddress,
@@ -30,8 +30,8 @@ public record OrderAcceptedEvent(
         this(
                 UUID.randomUUID(),
                 LocalDateTime.now(),
-                orderId,
                 restaurantId,
+                orderId,
                 pickupAddress,
                 pickupCoordinates,
                 dropoffAddress,

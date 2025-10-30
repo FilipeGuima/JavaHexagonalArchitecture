@@ -1,6 +1,6 @@
 package kdg.be.prog6.restaurant.core;
 
-import kdg.be.prog6.restaurant.adapter.in.response.RestaurantDto;
+import kdg.be.prog6.restaurant.adapter.in.response.OwnerRestaurantDto;
 import kdg.be.prog6.restaurant.domain.Dish;
 import kdg.be.prog6.restaurant.domain.Restaurant;
 import kdg.be.prog6.restaurant.domain.RestaurantId;
@@ -34,11 +34,10 @@ public class AddDishToDraftsUseCaseImpl implements AddDishToDraftsUseCase {
 
     @Override
     @Transactional
-    public RestaurantDto addDishToDrafts(AddDishToDraftsCommand command) throws RestaurantNotFoundException {
+    public OwnerRestaurantDto addDishToDrafts(AddDishToDraftsCommand command) throws RestaurantNotFoundException {
         RestaurantId restaurantId = RestaurantId.of(command.restaurantId());
         Restaurant restaurant = loadRestaurantPort.loadById(restaurantId)
-                .orElseThrow(() -> RestaurantId.notFound(restaurantId));
-
+                .orElseThrow(() -> new RestaurantNotFoundException("Restaurant not found: " + restaurantId.uuid()));
         Dish newDish = Dish.createDraft(
                 command.name(),
                 command.type(),
@@ -56,6 +55,6 @@ public class AddDishToDraftsUseCaseImpl implements AddDishToDraftsUseCase {
 
         logger.info("Added draft dish '{}' to restaurant {}", newDish.getDishName(), restaurant.getRestaurantId().uuid());
 
-        return RestaurantDtoMapper.toDto(restaurant);
+        return OwnerRestaurantDtoMapper.toDto(restaurant);
     }
 }

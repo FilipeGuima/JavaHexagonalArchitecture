@@ -1,6 +1,6 @@
 package kdg.be.prog6.restaurant.core;
 
-import kdg.be.prog6.restaurant.adapter.in.response.RestaurantDto;
+import kdg.be.prog6.restaurant.adapter.in.response.OwnerRestaurantDto;
 import kdg.be.prog6.restaurant.domain.Dish;
 import kdg.be.prog6.restaurant.domain.DishStatus;
 import kdg.be.prog6.restaurant.domain.Restaurant;
@@ -36,10 +36,10 @@ public class ApplyAllPendingDishChangesUseCaseImpl implements ApplyAllPendingDis
 
     @Override
     @Transactional
-    public RestaurantDto applyAllPendingDishChanges(ApplyAllPendingDishChangesCommand command) throws RestaurantNotFoundException, TooManyPublishedDishesException {
+    public OwnerRestaurantDto applyAllPendingDishChanges(ApplyAllPendingDishChangesCommand command) throws RestaurantNotFoundException, TooManyPublishedDishesException {
         RestaurantId restaurantId = RestaurantId.of(command.restaurantId());
         Restaurant restaurant = loadRestaurantPort.loadById(restaurantId)
-                .orElseThrow(() -> RestaurantId.notFound(restaurantId));
+                .orElseThrow(() -> new RestaurantNotFoundException("Restaurant not found: " + restaurantId.uuid()));
 
         long drafts = restaurant.getMenu().stream().filter(d -> d.getStatus() == DishStatus.DRAFT).count();
         logger.info("Applying pending dish changes for restaurant {} ({} draft dishes)", restaurantId.uuid(), drafts);
@@ -54,6 +54,6 @@ public class ApplyAllPendingDishChangesUseCaseImpl implements ApplyAllPendingDis
         restaurant.getDomainEvents().clear();
         logger.info("Applied pending dish changes for restaurant {}", restaurantId.uuid());
 
-        return RestaurantDtoMapper.toDto(restaurant);
+        return OwnerRestaurantDtoMapper.toDto(restaurant);
     }
 }

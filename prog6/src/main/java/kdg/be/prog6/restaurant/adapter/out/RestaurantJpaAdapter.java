@@ -1,5 +1,6 @@
 package kdg.be.prog6.restaurant.adapter.out;
 
+import kdg.be.prog6.common.Address;
 import kdg.be.prog6.restaurant.domain.Dish;
 import kdg.be.prog6.restaurant.domain.Restaurant;
 import kdg.be.prog6.restaurant.domain.RestaurantId;
@@ -51,11 +52,12 @@ public class RestaurantJpaAdapter implements LoadRestaurantPort, SaveRestaurantP
     }
 
     private Restaurant mapToRestaurantDomainEntity(RestaurantJpaEntity entity) {
+        Address address = new Address(entity.getStreet(), entity.getHouseNumber(), entity.getPostalCode(), entity.getCity(), entity.getCountry());
         return Restaurant.rehydrate(
                 RestaurantId.of(entity.getId()),
                 entity.getOwnerId(),
                 entity.getName(),
-                entity.getAddress(),
+                address,
                 entity.getUrl(),
                 entity.getContactEmail(),
                 entity.getCuisine(),
@@ -110,7 +112,11 @@ public class RestaurantJpaAdapter implements LoadRestaurantPort, SaveRestaurantP
                 restaurant.getRestaurantId().uuid(),
                 restaurant.getOwnerId(),
                 restaurant.getName(),
-                restaurant.getAddress(),
+                restaurant.getAddress() != null ? restaurant.getAddress().street() : null,
+                restaurant.getAddress() != null ? restaurant.getAddress().houseNumber() : null,
+                restaurant.getAddress() != null ? restaurant.getAddress().postalCode() : null,
+                restaurant.getAddress() != null ? restaurant.getAddress().city() : null,
+                restaurant.getAddress() != null ? restaurant.getAddress().country() : null,
                 restaurant.getUrl(),
                 restaurant.getContactEmail(),
                 restaurant.getCuisine(),

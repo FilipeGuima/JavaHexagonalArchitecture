@@ -41,6 +41,7 @@ public class Order {
     private final String customerName;
     private final String customerEmail;
     private final List<OrderItem> items;
+    private String rejectionReason;
 
     public Order(OrderId orderId,
                   UUID restaurantId,
@@ -53,7 +54,8 @@ public class Order {
                   Instant updatedAt,
                   String customerName,
                   String customerEmail,
-                  List<OrderItem> items) {
+                  List<OrderItem> items,
+                  String rejectionReason) {
         this.orderId = Objects.requireNonNull(orderId, "orderId");
         this.restaurantId = Objects.requireNonNull(restaurantId, "restaurantId");
         this.pickupAddress = Objects.requireNonNull(pickupAddress, "pickupAddress");
@@ -66,6 +68,7 @@ public class Order {
         this.customerName = Objects.requireNonNull(customerName, "customerName");
         this.customerEmail = Objects.requireNonNull(customerEmail, "customerEmail");
         this.items = items == null ? List.of() : List.copyOf(items);
+        this.rejectionReason = rejectionReason;
     }
 
     public static Order create(UUID restaurantId,
@@ -77,7 +80,7 @@ public class Order {
                                String customerEmail,
                                List<OrderItem> items) {
         Instant now = Instant.now();
-        Order order = new Order(OrderId.create(), restaurantId, pickupAddress, pickupCoordinates, deliveryAddress, deliveryCoordinates, OrderStatus.PENDING, now, now, customerName, customerEmail, items);
+        Order order = new Order(OrderId.create(), restaurantId, pickupAddress, pickupCoordinates, deliveryAddress, deliveryCoordinates, OrderStatus.PENDING, now, now, customerName, customerEmail, items, null);
 
         order.domainEvents.add(new OrderPlacedEvent(
                 order.orderId.uuid(),
@@ -133,6 +136,7 @@ public class Order {
 
     public void reject(String reason) {
         transitionTo(OrderStatus.PENDING, OrderStatus.REJECTED);
+        this.rejectionReason = reason;
         this.domainEvents.add(new OrderRejectedEvent(
                 this.orderId.uuid(),
                 reason
@@ -158,6 +162,7 @@ public class Order {
     public String getCustomerName() { return customerName; }
     public String getCustomerEmail() { return customerEmail; }
     public List<OrderItem> getItems() { return items; }
+    public String getRejectionReason() { return rejectionReason; }
 
     @Override
     public String toString() {
