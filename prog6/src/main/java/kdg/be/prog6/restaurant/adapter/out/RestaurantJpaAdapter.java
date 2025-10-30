@@ -38,6 +38,12 @@ public class RestaurantJpaAdapter implements LoadRestaurantPort, SaveRestaurantP
     }
 
     @Override
+    public Optional<Restaurant> loadByOwnerId(UUID ownerId) {
+        return restaurantRepository.findByOwnerId(ownerId)
+                .map(this::mapToRestaurantDomainEntity);
+    }
+
+    @Override
     public Restaurant update(Restaurant restaurant) {
         RestaurantJpaEntity entity = mapToRestaurantJpaEntity(restaurant);
         restaurantRepository.save(entity);

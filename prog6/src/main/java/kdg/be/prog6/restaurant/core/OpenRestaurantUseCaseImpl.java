@@ -2,8 +2,10 @@ package kdg.be.prog6.restaurant.core;
 
 import kdg.be.prog6.restaurant.adapter.in.response.RestaurantDto;
 import kdg.be.prog6.restaurant.domain.Restaurant;
+import kdg.be.prog6.restaurant.domain.exceptions.OwnerAlreadyHasRestaurantException;
 import kdg.be.prog6.restaurant.port.in.OpenRestaurantCommand;
 import kdg.be.prog6.restaurant.port.in.OpenRestaurantUseCase;
+import kdg.be.prog6.restaurant.port.out.LoadRestaurantPort;
 import kdg.be.prog6.restaurant.port.out.SaveRestaurantPort;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,16 +19,23 @@ public class OpenRestaurantUseCaseImpl implements OpenRestaurantUseCase {
 
     private final SaveRestaurantPort saveRestaurantPort;
     private final ApplicationEventPublisher eventPublisher;
+    private final LoadRestaurantPort loadRestaurantPort;
 
     public OpenRestaurantUseCaseImpl(SaveRestaurantPort saveRestaurantPort,
-                                     ApplicationEventPublisher eventPublisher) {
+                                     ApplicationEventPublisher eventPublisher,
+                                     LoadRestaurantPort loadRestaurantPort) {
         this.saveRestaurantPort = saveRestaurantPort;
         this.eventPublisher = eventPublisher;
+        this.loadRestaurantPort = loadRestaurantPort;
     }
 
     @Override
     @Transactional
     public RestaurantDto openRestaurant(OpenRestaurantCommand command) {
+
+        if (loadRestaurantPort.loadByOwnerId(command.ownerId()).isPresent()) {
+            throw new OwnerAlreadyHasRestaurantException(command.ownerId());
+        }
 
         Restaurant restaurant = Restaurant.create(
                 command.ownerId(),

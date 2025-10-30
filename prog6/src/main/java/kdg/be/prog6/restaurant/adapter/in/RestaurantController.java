@@ -3,12 +3,14 @@ package kdg.be.prog6.restaurant.adapter.in;
 import kdg.be.prog6.restaurant.domain.TimeRange;
 import kdg.be.prog6.restaurant.adapter.in.request.OpenRestaurantRequest;
 import kdg.be.prog6.restaurant.adapter.in.request.UpdateDishRequest;
+import kdg.be.prog6.restaurant.adapter.in.response.DishDto;
 import kdg.be.prog6.restaurant.adapter.in.response.RestaurantDto;
 import kdg.be.prog6.restaurant.domain.exceptions.RestaurantNotFoundException;
 import kdg.be.prog6.restaurant.domain.exceptions.DishNameNotUniqueException;
 import kdg.be.prog6.restaurant.domain.exceptions.TooManyPublishedDishesException;
 import kdg.be.prog6.restaurant.domain.exceptions.InvalidDishStatusTransitionException;
 import kdg.be.prog6.restaurant.domain.exceptions.DishNotFoundException;
+import kdg.be.prog6.restaurant.domain.exceptions.OwnerAlreadyHasRestaurantException;
 import kdg.be.prog6.restaurant.port.in.*;
 import kdg.be.prog6.restaurant.adapter.in.request.SetRestaurantOpenRequest;
 import kdg.be.prog6.restaurant.adapter.in.request.ScheduleDishChangesRequest;
@@ -49,6 +51,7 @@ public class RestaurantController {
     private final ScheduleDishChangesUseCase scheduleDishChangesUseCase;
     private final FindRestaurantsQuery findRestaurantsQuery;
     private final FindRestaurantByIdQuery findRestaurantByIdQuery;
+    private final FindMenuQuery findMenuQuery;
 
     public RestaurantController(OpenRestaurantUseCase openRestaurantUseCase,
                                 FindAllRestaurantsQuery findAllRestaurantsQuery,
@@ -62,7 +65,8 @@ public class RestaurantController {
                                 RestockDishUseCase restockDishUseCase,
                                 ScheduleDishChangesUseCase scheduleDishChangesUseCase,
                                 FindRestaurantsQuery findRestaurantsQuery,
-                                FindRestaurantByIdQuery findRestaurantByIdQuery) {
+                                FindRestaurantByIdQuery findRestaurantByIdQuery,
+                                FindMenuQuery findMenuQuery) {
         this.openRestaurantUseCase = openRestaurantUseCase;
         this.findAllRestaurantsQuery = findAllRestaurantsQuery;
         this.setRestaurantOpenUseCase = setRestaurantOpenUseCase;
@@ -76,6 +80,7 @@ public class RestaurantController {
         this.scheduleDishChangesUseCase = scheduleDishChangesUseCase;
         this.findRestaurantsQuery = findRestaurantsQuery;
         this.findRestaurantByIdQuery = findRestaurantByIdQuery;
+        this.findMenuQuery = findMenuQuery;
     }
 
     private Cuisine parseCuisine(String cuisine) {
@@ -133,6 +138,8 @@ public class RestaurantController {
         try {
             RestaurantDto restaurant = this.openRestaurantUseCase.openRestaurant(command);
             return ResponseEntity.ok(restaurant);
+        } catch (OwnerAlreadyHasRestaurantException e) {
+            return ResponseEntity.status(409).build();
         } catch (Exception e) {
             return ResponseEntity.status(500).build();
         }
@@ -352,7 +359,7 @@ public class RestaurantController {
             @RequestParam(required = false) Integer maxEstimatedMinutes,
             @RequestParam(required = false) Double originLat,
             @RequestParam(required = false) Double originLng
-    ) {
+        ) {
         var criteria = new FindRestaurantsQuery.Criteria(
                 Optional.ofNullable(cuisine),
                 Optional.ofNullable(priceRange),
@@ -363,5 +370,38 @@ public class RestaurantController {
         );
         var matches = findRestaurantsQuery.find(criteria);
         return ResponseEntity.ok(matches);
+    }
+
+    @GetMapping("/restaurants/{restaurantId}/menu")
+    public ResponseEntity<List<DishDto>> findMenu(
+            @PathVariable UUID restaurantId,
+            @RequestParam(required = false) String type,
+            @RequestParam(required = false) List<String> foodTags,
+            @RequestParam(required = false, defaultValue = "NAME_ASC") String sortBy
+    ) {
+        Type parsedType = null;
+        List<FoodTag> parsedTags = null;
+        FindMenuQuery.SortBy parsedSortBy;
+
+        try {
+            if (type != null) {
+                parsedType = parseType(type);
+            }
+            if (foodTags != null && !foodTags.isEmpty()) {
+                parsedTags = parseFoodTags(foodTags);
+            }
+            parsedSortBy = FindMenuQuery.SortBy.valueOf(sortBy.trim().toUpperCase());
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().build();
+        }
+
+        var criteria = new FindMenuQuery.Criteria(
+                Optional.ofNullable(parsedType),
+                Optional.ofNullable(parsedTags),
+                Optional.of(parsedSortBy)
+        );
+
+        List<DishDto> menu = findMenuQuery.find(restaurantId, criteria);
+        return ResponseEntity.ok(menu);
     }
 }
