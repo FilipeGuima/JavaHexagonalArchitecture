@@ -24,6 +24,7 @@ public class Restaurant {
     private String name;
     private String address;
     private String url;
+    private String contactEmail;
     private Cuisine cuisine;
     private Map<DayOfWeek, TimeRange> openingHours;
     private Duration defaultPreparationTime;
@@ -34,20 +35,21 @@ public class Restaurant {
 
     private boolean open;
 
-    public static Restaurant create(UUID ownerId, String address, Cuisine cuisine, String name, String url, Map<DayOfWeek, TimeRange> openingHours, Duration defaultPreparationTime) {
-        return new Restaurant(ownerId, address, cuisine, name, url, openingHours, defaultPreparationTime);
+    public static Restaurant create(UUID ownerId, String address, Cuisine cuisine, String name, String url, String contactEmail, Map<DayOfWeek, TimeRange> openingHours, Duration defaultPreparationTime) {
+        return new Restaurant(ownerId, address, cuisine, name, url, contactEmail, openingHours, defaultPreparationTime);
     }
 
-    public static Restaurant rehydrate(RestaurantId restaurantId, UUID ownerId, String name, String address, String url, Cuisine cuisine, Map<DayOfWeek, TimeRange> openingHours, Duration defaultPreparationTime, List<Dish> menu, boolean open) {
-        return new Restaurant(restaurantId, ownerId, name, address, url, cuisine, openingHours, defaultPreparationTime, menu, open);
+    public static Restaurant rehydrate(RestaurantId restaurantId, UUID ownerId, String name, String address, String url, String contactEmail, Cuisine cuisine, Map<DayOfWeek, TimeRange> openingHours, Duration defaultPreparationTime, List<Dish> menu, boolean open) {
+        return new Restaurant(restaurantId, ownerId, name, address, url, contactEmail, cuisine, openingHours, defaultPreparationTime, menu, open);
     }
 
-    private Restaurant(UUID ownerId, String address, Cuisine cuisine, String name, String url, Map<DayOfWeek, TimeRange> openingHours, Duration defaultPreparationTime) {
+    private Restaurant(UUID ownerId, String address, Cuisine cuisine, String name, String url, String contactEmail, Map<DayOfWeek, TimeRange> openingHours, Duration defaultPreparationTime) {
         this.restaurantId = RestaurantId.create();
         this.ownerId = ownerId;
         this.name = name;
         this.address = address;
         this.url = url;
+        this.contactEmail = contactEmail;
         this.cuisine = cuisine;
         this.openingHours = openingHours;
         this.defaultPreparationTime = defaultPreparationTime;
@@ -62,18 +64,19 @@ public class Restaurant {
                         ));
 
         this.domainEvents.add(new RestaurantOpenedEvent(
-                this.ownerId, this.restaurantId.uuid(), this.name,
+                this.ownerId, this.restaurantId.uuid(), this.name, this.address,
                 eventOpeningHours,
                 this.defaultPreparationTime
         ));
     }
 
-    public Restaurant(RestaurantId restaurantId, UUID ownerId, String name, String address, String url, Cuisine cuisine, Map<DayOfWeek, TimeRange> openingHours, Duration defaultPreparationTime, List<Dish> menu, boolean open) {
+    public Restaurant(RestaurantId restaurantId, UUID ownerId, String name, String address, String url, String contactEmail, Cuisine cuisine, Map<DayOfWeek, TimeRange> openingHours, Duration defaultPreparationTime, List<Dish> menu, boolean open) {
         this.restaurantId = restaurantId;
         this.ownerId = ownerId;
         this.name = name;
         this.address = address;
         this.url = url;
+        this.contactEmail = contactEmail;
         this.cuisine = cuisine;
         this.openingHours = openingHours;
         this.defaultPreparationTime = defaultPreparationTime;
@@ -224,12 +227,14 @@ public class Restaurant {
     public Map<DayOfWeek, TimeRange> getOpeningHours() { return openingHours; }
     public Duration getDefaultPreparationTime() { return defaultPreparationTime; }
     public RestaurantId getRestaurantId() { return restaurantId; }
+    public UUID getOwnerId() { return ownerId; }
     public String getAddress() { return address; }
     public Cuisine getCuisine() { return cuisine; }
     public List<DomainEvent> getDomainEvents() { return domainEvents; }
     public String getName() { return name; }
     public String getUrl() { return url; }
     public List<Dish> getMenu() { return menu; }
+    public String getContactEmail() { return contactEmail; }
 
     @Override
     public String toString() {

@@ -1,6 +1,7 @@
 package kdg.be.prog6.restaurant.adapter.out;
 
-import kdg.be.prog6.restaurant.port.out.ScheduledChangePort;
+import kdg.be.prog6.restaurant.port.out.LoadScheduledChangePort;
+import kdg.be.prog6.restaurant.port.out.SaveScheduledChangePort;
 import org.springframework.stereotype.Repository;
 
 import java.time.Instant;
@@ -9,7 +10,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Repository
-public class ScheduledChangeJpaAdapter implements ScheduledChangePort {
+public class ScheduledChangeJpaAdapter implements SaveScheduledChangePort, LoadScheduledChangePort {
 
     private final ScheduledChangeBatchRepository repository;
 
@@ -18,14 +19,14 @@ public class ScheduledChangeJpaAdapter implements ScheduledChangePort {
     }
 
     @Override
-    public UUID store(ScheduledChangeBatch batch) {
+    public UUID store(SaveScheduledChangePort.ScheduledChangeBatch batch) {
         ScheduledChangeBatchJpaEntity entity = toEntity(batch);
         repository.save(entity);
         return entity.getId();
     }
 
     @Override
-    public List<ScheduledChangeBatch> findDue(Instant now) {
+    public List<SaveScheduledChangePort.ScheduledChangeBatch> findDue(Instant now) {
         return repository.findDue(now).stream().map(this::toDomain).collect(Collectors.toList());
     }
 
@@ -46,7 +47,7 @@ public class ScheduledChangeJpaAdapter implements ScheduledChangePort {
         repository.save(entity);
     }
 
-    private ScheduledChangeBatchJpaEntity toEntity(ScheduledChangeBatch batch) {
+    private ScheduledChangeBatchJpaEntity toEntity(SaveScheduledChangePort.ScheduledChangeBatch batch) {
         ScheduledChangeBatchJpaEntity entity = new ScheduledChangeBatchJpaEntity();
         entity.setId(batch.id());
         entity.setRestaurantId(batch.restaurantId());
@@ -70,23 +71,23 @@ public class ScheduledChangeJpaAdapter implements ScheduledChangePort {
         return entity;
     }
 
-    private ScheduledChangeBatch toDomain(ScheduledChangeBatchJpaEntity entity) {
-        var changes = entity.getItems().stream().map(i -> new Change(
+    private SaveScheduledChangePort.ScheduledChangeBatch toDomain(ScheduledChangeBatchJpaEntity entity) {
+        var changes = entity.getItems().stream().map(i -> new SaveScheduledChangePort.Change(
                 i.getDishId(),
                 switch (i.getAction()) {
-                    case PUBLISH -> Action.PUBLISH;
-                    case UNPUBLISH -> Action.UNPUBLISH;
+                    case PUBLISH -> SaveScheduledChangePort.Action.PUBLISH;
+                    case UNPUBLISH -> SaveScheduledChangePort.Action.UNPUBLISH;
                 }
         )).collect(Collectors.toList());
-        return new ScheduledChangeBatch(
+        return new SaveScheduledChangePort.ScheduledChangeBatch(
                 entity.getId(),
                 entity.getRestaurantId(),
                 entity.getScheduledAt(),
                 changes,
                 switch (entity.getStatus()) {
-                    case PENDING -> Status.PENDING;
-                    case APPLIED -> Status.APPLIED;
-                    case FAILED -> Status.FAILED;
+                    case PENDING -> SaveScheduledChangePort.Status.PENDING;
+                    case APPLIED -> SaveScheduledChangePort.Status.APPLIED;
+                    case FAILED -> SaveScheduledChangePort.Status.FAILED;
                 }
         );
     }

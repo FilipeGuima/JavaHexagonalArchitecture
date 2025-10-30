@@ -2,10 +2,10 @@ package kdg.be.prog6.restaurant.core;
 
 import kdg.be.prog6.restaurant.port.in.ScheduleDishChangesCommand;
 import kdg.be.prog6.restaurant.port.in.ScheduleDishChangesUseCase;
-import kdg.be.prog6.restaurant.port.out.ScheduledChangePort;
-import kdg.be.prog6.restaurant.port.out.ScheduledChangePort.Change;
-import kdg.be.prog6.restaurant.port.out.ScheduledChangePort.ScheduledChangeBatch;
-import kdg.be.prog6.restaurant.port.out.ScheduledChangePort.Status;
+import kdg.be.prog6.restaurant.port.out.SaveScheduledChangePort;
+import kdg.be.prog6.restaurant.port.out.SaveScheduledChangePort.Change;
+import kdg.be.prog6.restaurant.port.out.SaveScheduledChangePort.ScheduledChangeBatch;
+import kdg.be.prog6.restaurant.port.out.SaveScheduledChangePort.Status;
 import kdg.be.prog6.restaurant.port.out.LoadRestaurantPort;
 import kdg.be.prog6.restaurant.domain.RestaurantId;
 import kdg.be.prog6.restaurant.domain.exceptions.RestaurantNotFoundException;
@@ -15,9 +15,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -26,10 +24,10 @@ public class ScheduleDishChangesUseCaseImpl implements ScheduleDishChangesUseCas
 
     private final Logger logger = LoggerFactory.getLogger(ScheduleDishChangesUseCaseImpl.class);
 
-    private final ScheduledChangePort scheduledChangePort;
+    private final SaveScheduledChangePort scheduledChangePort;
     private final LoadRestaurantPort loadRestaurantPort;
 
-    public ScheduleDishChangesUseCaseImpl(ScheduledChangePort scheduledChangePort,
+    public ScheduleDishChangesUseCaseImpl(SaveScheduledChangePort scheduledChangePort,
                                           LoadRestaurantPort loadRestaurantPort) {
         this.scheduledChangePort = scheduledChangePort;
         this.loadRestaurantPort = loadRestaurantPort;
@@ -42,7 +40,7 @@ public class ScheduleDishChangesUseCaseImpl implements ScheduleDishChangesUseCas
         RestaurantId restaurantId = RestaurantId.of(command.restaurantId());
         var restaurantOpt = loadRestaurantPort.loadById(restaurantId);
         if (restaurantOpt.isEmpty()) {
-            throw RestaurantId.notFound(restaurantId);
+            throw new RestaurantNotFoundException(String.format("Restaurant with ID %s was not found", restaurantId.uuid()));
         }
 
         Set<UUID> seen = new HashSet<>();
@@ -58,23 +56,18 @@ public class ScheduleDishChangesUseCaseImpl implements ScheduleDishChangesUseCas
 
         logger.info("Scheduling {} change(s) for restaurant {} at {}", command.changes().size(), restaurantId.uuid(), command.scheduledAt());
 
-        List<Change> changes = new ArrayList<>();
-        for (var c : command.changes()) {
-            changes.add(new Change(c.dishId(), switch (c.action()) {
-                case PUBLISH -> ScheduledChangePort.Action.PUBLISH;
-                case UNPUBLISH -> ScheduledChangePort.Action.UNPUBLISH;
-            }));
-        }
-
-        ScheduledChangeBatch batch = new ScheduledChangeBatch(
+        var batch = new ScheduledChangeBatch(
                 UUID.randomUUID(),
                 command.restaurantId(),
                 command.scheduledAt(),
-                changes,
+                command.changes().stream().map(i -> new Change(i.dishId(), switch (i.action()) {
+                    case PUBLISH -> SaveScheduledChangePort.Action.PUBLISH;
+                    case UNPUBLISH -> SaveScheduledChangePort.Action.UNPUBLISH;
+                })).toList(),
                 Status.PENDING
         );
-        UUID batchId = scheduledChangePort.store(batch);
-        logger.info("Scheduled batch {} for restaurant {} with {} change(s) at {}", batchId, restaurantId.uuid(), changes.size(), command.scheduledAt());
-        return batchId;
+        UUID id = scheduledChangePort.store(batch);
+        logger.info("Scheduled batch {} for restaurant {} with {} change(s) at {}", id, restaurantId.uuid(), command.changes().size(), command.scheduledAt());
+        return id;
     }
 }

@@ -1,0 +1,148 @@
+### Obtain access token for Owner A
+POST http://localhost:8180/realms/keepdishesgoing/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+client_id=backend-client&client_secret=zxW98O7bAP9nZHUsA78LlvnvFnDddDRy&username=owner&password=owner&grant_type=password&scope=openid
+
+> {% client.global.set("access_token_ownerA", response.body.access_token); %}
+
+
+### Public: list restaurants (no auth required)
+GET http://localhost:8080/restaurants
+
+
+### Owner A opens a restaurant
+POST http://localhost:8080/restaurants
+Authorization: Bearer {{access_token_ownerA}}
+Content-Type: application/json
+
+{
+  "name": "TESTING RESTAURANT",
+  "fullAddress": "ADDRES HERE FOR PASTA",
+  "contactEmail": "ownera@example.com",
+  "pictureUrls": "http://example.com/pic.jpg",
+  "defaultPreparationTimeInMinutes": 20,
+  "cuisine": "ITALIAN",
+  "openingHours": {
+    "MONDAY": "10:00-20:00",
+    "TUESDAY": "10:00-20:00"
+  }
+}
+
+> {% client.global.set("restaurant_id_ownerA", response.body.restaurantId); %}
+
+
+### Owner A adds a dish to their restaurant
+POST http://localhost:8080/restaurants/{{restaurant_id_ownerA}}/dishes
+Authorization: Bearer {{access_token_ownerA}}
+Content-Type: application/json
+
+{
+  "name": "PIZZA",
+  "type": "STARTER",
+  "foodTags": ["VEGETARIAN"],
+  "description": " spaghetti.",
+  "price": 12.50,
+  "picture": "http://example.com/spaghetti.jpg"
+}
+
+### 1. Get restaurant details and capture dish info
+GET http://localhost:8080/restaurants/{{restaurant_id_ownerA}}
+Authorization: Bearer {{access_token_ownerA}}
+
+> {%
+    var menu = response.body.menu;
+    var lastDish = menu[menu.length - 1];
+    client.global.set("dish_id_pizza", lastDish.dishId);
+    client.global.set("dish_name_pizza", lastDish.dishName);
+    client.global.set("dish_price_pizza", lastDish.price);
+
+    client.log("Captured Dish ID: " + lastDish.dishId);
+    client.log("Captured Dish Name: " + lastDish.dishName);
+    client.log("Captured Dish Price: " + lastDish.price);
+%}
+
+### 2. Publish the captured dish
+POST http://localhost:8080/restaurants/{{restaurant_id_ownerA}}/dishes/{{dish_id_pizza}}/publish
+Authorization: Bearer {{access_token_ownerA}}
+
+### Public: place an order for Owner A's restaurant
+POST http://localhost:8080/orders
+Content-Type: application/json
+
+{
+  "restaurantId": "{{restaurant_id_ownerA}}",
+  "customerName": "Alice Customer",
+  "customerEmail": "alice@example.com",
+  "pickupAddress": {"street": "Kitchen St", "houseNumber": "1", "postalCode": "1000", "city": "City"},
+  "pickupCoordinates": {"latitude": 50.85, "longitude": 4.35},
+  "dropoffAddress": {"street": "Customer Ave", "houseNumber": "99", "postalCode": "1000", "city": "City"},
+  "dropoffCoordinates": {"latitude": 50.86, "longitude": 4.36},
+  "basket": [
+    {
+      "dishId": "{{dish_id_pizza}}",
+      "dishName": "{{dish_name_pizza}}",
+      "quantity": 1,
+      "priceAtPurchase": {{dish_price_pizza}}
+    }
+  ]
+}
+
+> {% client.global.set("order_id_ownerA", response.body.orderId); %}
+
+
+### Owner A accepts their own order
+POST http://localhost:8080/orders/{{order_id_ownerA}}/accept
+Authorization: Bearer {{access_token_ownerA}}
+
+### Owner A marks as ready
+POST http://localhost:8080/orders/{{order_id_ownerA}}/ready
+Authorization: Bearer {{access_token_ownerA}}
+
+### Obtain access token for Owner B
+POST http://localhost:8180/realms/keepdishesgoing/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+client_id=backend-client&client_secret=zxW98O7bAP9nZHUsA78LlvnvFnDddDRy&username=owner2&password=owner2&grant_type=password&scope=openid
+
+> {% client.global.set("access_token_ownerB", response.body.access_token); %}
+
+
+### Owner B tries to accept Owner A's order (should be forbidden 403)
+POST http://localhost:8080/orders/{{order_id_ownerA}}/accept
+Authorization: Bearer {{access_token_ownerB}}
+
+
+### Missing token on a secured endpoint (should be 401)
+POST http://localhost:8080/orders/{{order_id_ownerA}}/accept
+
+
+### Invalid token on a secured endpoint (should be 401)
+POST http://localhost:8080/orders/{{order_id_ownerA}}/accept
+Authorization: Bearer invalid.token.value
+
+
+### Public endpoints still work without auth
+GET http://localhost:8080/restaurants
+
+### POST orders (public)
+POST http://localhost:8080/orders
+Content-Type: application/json
+
+{
+  "restaurantId": "{{restaurant_id_ownerA}}",
+  "customerName": "Bob Customer",
+  "customerEmail": "bob@example.com",
+  "pickupAddress": {"street": "Kitchen St", "houseNumber": "1", "postalCode": "1000", "city": "City"},
+  "pickupCoordinates": {"latitude": 50.85, "longitude": 4.35},
+  "dropoffAddress": {"street": "Customer Ave", "houseNumber": "99", "postalCode": "1000", "city": "City"},
+  "dropoffCoordinates": {"latitude": 50.86, "longitude": 4.36},
+  "basket": [
+    {
+      "dishId": "{{dish_id_pizza}}",
+      "dishName": "{{dish_name_pizza}}",
+      "quantity": 2,
+      "priceAtPurchase": {{dish_price_pizza}}
+    }
+  ]
+}

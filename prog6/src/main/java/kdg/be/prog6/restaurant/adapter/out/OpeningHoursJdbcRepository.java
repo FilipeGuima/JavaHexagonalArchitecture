@@ -9,10 +9,10 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.UUID;
 
-import kdg.be.prog6.restaurant.port.out.OpeningHoursPort;
+import kdg.be.prog6.restaurant.port.out.LoadOpeningHoursPort;
 
 @Repository
-public class OpeningHoursJdbcRepository implements OpeningHoursPort {
+public class OpeningHoursJdbcRepository implements LoadOpeningHoursPort {
     private final JdbcTemplate jdbcTemplate;
 
     public OpeningHoursJdbcRepository(JdbcTemplate jdbcTemplate) {

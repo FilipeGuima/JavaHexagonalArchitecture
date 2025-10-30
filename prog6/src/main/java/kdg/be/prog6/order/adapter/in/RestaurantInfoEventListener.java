@@ -1,6 +1,8 @@
 package kdg.be.prog6.order.adapter.in;
 
 import kdg.be.prog6.common.events.RestaurantOpenedEvent;
+import kdg.be.prog6.common.events.RestaurantClosedEvent;
+import kdg.be.prog6.common.events.RestaurantReopenedEvent;
 import kdg.be.prog6.order.adapter.out.RestaurantInfoProjectionJpaEntity;
 import kdg.be.prog6.order.adapter.out.RestaurantInfoProjectionRepository;
 import org.slf4j.Logger;
@@ -8,6 +10,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.UUID;
 
 @Component
 public class RestaurantInfoEventListener {
@@ -24,10 +28,30 @@ public class RestaurantInfoEventListener {
     @Transactional
     public void on(RestaurantOpenedEvent event) {
         int defaultMinutes = (int) event.defaultPreparationTime().toMinutes();
-        var entity = new RestaurantInfoProjectionJpaEntity(event.restaurantId(), defaultMinutes);
+        UUID ownerId = event.ownerId();
+        String address = event.address();
+        var entity = new RestaurantInfoProjectionJpaEntity(event.restaurantId(), ownerId, defaultMinutes, true, address);
         repository.save(entity);
-        log.info("[RestaurantInfoEventListener] Saved restaurant info projection: restaurantId={}, defaultPrepMinutes={}",
-                event.restaurantId(), defaultMinutes);
+        log.info("[RestaurantInfoEventListener] Saved restaurant info projection: restaurantId={}, ownerId={}, defaultPrepMinutes={}, open={}, address={}", event.restaurantId(), ownerId, defaultMinutes, true, address);
+    }
+
+    @EventListener
+    @Transactional
+    public void on(RestaurantClosedEvent event) {
+        repository.findById(event.restaurantId()).ifPresent(proj -> {
+            proj.setOpen(false);
+            repository.save(proj);
+            log.info("[RestaurantInfoEventListener] Updated restaurant open status to false for restaurantId={}", event.restaurantId());
+        });
+    }
+
+    @EventListener
+    @Transactional
+    public void on(RestaurantReopenedEvent event) {
+        repository.findById(event.restaurantId()).ifPresent(proj -> {
+            proj.setOpen(true);
+            repository.save(proj);
+            log.info("[RestaurantInfoEventListener] Updated restaurant open status to true for restaurantId={}", event.restaurantId());
+        });
     }
 }
-

@@ -1,6 +1,6 @@
 package kdg.be.prog6.order.core;
 
-import kdg.be.prog6.order.domain.Order;
+import kdg.be.prog6.order.adapter.in.response.OrderDto;
 import kdg.be.prog6.order.port.in.FindAllOrdersQuery;
 import kdg.be.prog6.order.port.out.LoadOrderPort;
 import org.springframework.stereotype.Service;
@@ -17,8 +17,7 @@ public class FindAllOrdersQueryImpl implements FindAllOrdersQuery {
     }
 
     @Override
-    public List<Order> findAll() {
-        return loadOrderPort.loadAllOrders();
+    public List<OrderDto> findAll() {
+        return loadOrderPort.loadAllOrders().stream().map(OrderDtoMapper::toDto).toList();
     }
 }
-

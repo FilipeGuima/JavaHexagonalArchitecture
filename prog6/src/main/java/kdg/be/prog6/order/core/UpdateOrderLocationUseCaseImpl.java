@@ -5,22 +5,26 @@ import kdg.be.prog6.order.domain.Order;
 import kdg.be.prog6.order.domain.exceptions.OrderNotFoundException;
 import kdg.be.prog6.order.port.in.UpdateOrderLocationUseCase;
 import kdg.be.prog6.order.port.out.LoadOrderPort;
-import kdg.be.prog6.order.port.out.UpdateOrderPort;
+import kdg.be.prog6.order.port.out.SaveOrderPort;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.util.UUID;
 
 @Service
 public class UpdateOrderLocationUseCaseImpl implements UpdateOrderLocationUseCase {
 
     private final LoadOrderPort loadOrderPort;
-    private final List<UpdateOrderPort> updateOrderPorts;
+    private final SaveOrderPort saveOrderPort;
+    private final ApplicationEventPublisher eventPublisher;
 
-    public UpdateOrderLocationUseCaseImpl(LoadOrderPort loadOrderPort, List<UpdateOrderPort> updateOrderPorts) {
+    public UpdateOrderLocationUseCaseImpl(LoadOrderPort loadOrderPort,
+                                          SaveOrderPort saveOrderPort,
+                                          ApplicationEventPublisher eventPublisher) {
         this.loadOrderPort = loadOrderPort;
-        this.updateOrderPorts = updateOrderPorts;
+        this.saveOrderPort = saveOrderPort;
+        this.eventPublisher = eventPublisher;
     }
 
     @Override
@@ -29,8 +33,9 @@ public class UpdateOrderLocationUseCaseImpl implements UpdateOrderLocationUseCas
         Order order = loadOrderPort.loadById(orderId)
                 .orElseThrow(() -> new OrderNotFoundException("Order not found: " + orderId));
         order.updateCourierLocation(new Coordinates(lat, lng));
-        updateOrderPorts.forEach(port -> port.update(order));
+        saveOrderPort.save(order);
+        order.getDomainEvents().forEach(eventPublisher::publishEvent);
+        order.getDomainEvents().clear();
         return order;
     }
 }
-

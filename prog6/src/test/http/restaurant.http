@@ -3,7 +3,6 @@ Accept: application/json
 Content-Type: application/json
 
 {
-  "ownerId": "123e4567-e89b-12d3-a456-426614174000",
   "name": "Jays Res'",
   "fullAddress": "101 JayyVille",
   "contactEmail": "mrsbub@jaysres.com",
@@ -11,8 +10,8 @@ Content-Type: application/json
   "defaultPreparationTimeInMinutes": 1,
   "cuisine": "LEBANESE",
   "openingHours": {
-    "FRIDAY": "11:00-23:00",
-    "SATURDAY": "11:00-23:00"
+    "FRIDAY": { "open": "11:00", "close": "23:00" },
+    "SATURDAY": { "open": "11:00", "close": "23:00" }
   }
 }
 
@@ -28,7 +27,6 @@ POST http://localhost:8080/restaurants
 Content-Type: application/json
 
 {
-  "ownerId": "00000000-0000-0000-0000-000000000000",
   "name": "The Broken Spoon",
   "fullAddress": "789 Error Lane, Faulty Towers",
   "contactEmail": "fail@test.com",
@@ -36,7 +34,7 @@ Content-Type: application/json
   "defaultPreparationTimeInMinutes": 30,
   "cuisine": "FRENCH",
   "openingHours": {
-    "MONDAY": "10:00-12:00"
+    "MONDAY": { "open": "10:00", "close": "12:00" }
   }
 }
 

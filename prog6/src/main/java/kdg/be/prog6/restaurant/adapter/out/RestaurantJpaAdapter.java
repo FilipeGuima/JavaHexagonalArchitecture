@@ -3,9 +3,8 @@ package kdg.be.prog6.restaurant.adapter.out;
 import kdg.be.prog6.restaurant.domain.Dish;
 import kdg.be.prog6.restaurant.domain.Restaurant;
 import kdg.be.prog6.restaurant.domain.RestaurantId;
-import kdg.be.prog6.restaurant.domain.OwnerId;
 import kdg.be.prog6.restaurant.port.out.LoadRestaurantPort;
-import kdg.be.prog6.restaurant.port.out.UpdateRestaurantPort;
+import kdg.be.prog6.restaurant.port.out.SaveRestaurantPort;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -16,7 +15,7 @@ import java.util.stream.Collectors;
 import java.util.UUID;
 
 @Repository
-public class RestaurantJpaAdapter implements LoadRestaurantPort, UpdateRestaurantPort {
+public class RestaurantJpaAdapter implements LoadRestaurantPort, SaveRestaurantPort {
 
     private final RestaurantJpaRepository restaurantRepository;
 
@@ -48,10 +47,11 @@ public class RestaurantJpaAdapter implements LoadRestaurantPort, UpdateRestauran
     private Restaurant mapToRestaurantDomainEntity(RestaurantJpaEntity entity) {
         return Restaurant.rehydrate(
                 RestaurantId.of(entity.getId()),
-                OwnerId.DEFAULT_OWNER.uuid(), // hardcoded TODO: change later to use keycloak
+                entity.getOwnerId(),
                 entity.getName(),
                 entity.getAddress(),
                 entity.getUrl(),
+                entity.getContactEmail(),
                 entity.getCuisine(),
                 entity.getOpeningHours() == null ? Map.of() : entity.getOpeningHours().stream()
                         .collect(Collectors.toMap(
@@ -102,9 +102,11 @@ public class RestaurantJpaAdapter implements LoadRestaurantPort, UpdateRestauran
 
         return new RestaurantJpaEntity(
                 restaurant.getRestaurantId().uuid(),
+                restaurant.getOwnerId(),
                 restaurant.getName(),
                 restaurant.getAddress(),
                 restaurant.getUrl(),
+                restaurant.getContactEmail(),
                 restaurant.getCuisine(),
                 openingHours,
                 menu,

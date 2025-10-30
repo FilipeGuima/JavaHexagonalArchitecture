@@ -5,8 +5,7 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.UUID;
 
-public interface OpeningHoursPort {
-
+public interface LoadOpeningHoursPort {
     List<UUID> findRestaurantIdsOpenAt(DayOfWeek day, LocalTime time);
 }
 

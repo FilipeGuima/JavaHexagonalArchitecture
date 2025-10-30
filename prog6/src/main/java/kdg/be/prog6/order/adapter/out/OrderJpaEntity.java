@@ -3,6 +3,7 @@ package kdg.be.prog6.order.adapter.out;
 import jakarta.persistence.*;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -13,6 +14,12 @@ public class OrderJpaEntity {
     private UUID id;
 
     private UUID restaurantId;
+
+    @Column(nullable = false)
+    private String customerName;
+
+    @Column(nullable = false)
+    private String customerEmail;
 
     private String pickupStreet;
     private String pickupHouseNumber;
@@ -35,6 +42,10 @@ public class OrderJpaEntity {
     private Double courierLat;
     private Double courierLng;
 
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "order_items", schema = "ordering", joinColumns = @JoinColumn(name = "order_id"))
+    private List<OrderItemEmbeddable> items;
+
     private String status;
 
     private Instant createdAt;
@@ -45,6 +56,8 @@ public class OrderJpaEntity {
     public OrderJpaEntity(
             UUID id,
             UUID restaurantId,
+            String customerName,
+            String customerEmail,
             String pickupStreet,
             String pickupHouseNumber,
             String pickupPostalCode,
@@ -59,12 +72,15 @@ public class OrderJpaEntity {
             String dropoffCountry,
             double dropoffLat,
             double dropoffLng,
+            List<OrderItemEmbeddable> items,
             String status,
             Instant createdAt,
             Instant updatedAt
     ) {
         this.id = id;
         this.restaurantId = restaurantId;
+        this.customerName = customerName;
+        this.customerEmail = customerEmail;
         this.pickupStreet = pickupStreet;
         this.pickupHouseNumber = pickupHouseNumber;
         this.pickupPostalCode = pickupPostalCode;
@@ -79,6 +95,7 @@ public class OrderJpaEntity {
         this.dropoffCountry = dropoffCountry;
         this.dropoffLat = dropoffLat;
         this.dropoffLng = dropoffLng;
+        this.items = items;
         this.status = status;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
@@ -88,6 +105,11 @@ public class OrderJpaEntity {
     public void setId(UUID id) { this.id = id; }
     public UUID getRestaurantId() { return restaurantId; }
     public void setRestaurantId(UUID restaurantId) { this.restaurantId = restaurantId; }
+
+    public String getCustomerName() { return customerName; }
+    public void setCustomerName(String customerName) { this.customerName = customerName; }
+    public String getCustomerEmail() { return customerEmail; }
+    public void setCustomerEmail(String customerEmail) { this.customerEmail = customerEmail; }
 
     public String getPickupStreet() { return pickupStreet; }
     public void setPickupStreet(String pickupStreet) { this.pickupStreet = pickupStreet; }
@@ -123,6 +145,9 @@ public class OrderJpaEntity {
     public void setCourierLat(Double courierLat) { this.courierLat = courierLat; }
     public Double getCourierLng() { return courierLng; }
     public void setCourierLng(Double courierLng) { this.courierLng = courierLng; }
+
+    public List<OrderItemEmbeddable> getItems() { return items; }
+    public void setItems(List<OrderItemEmbeddable> items) { this.items = items; }
 
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }

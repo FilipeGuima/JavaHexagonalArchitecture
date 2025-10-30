@@ -4,8 +4,6 @@ import kdg.be.prog6.restaurant.domain.TimeRange;
 import kdg.be.prog6.restaurant.adapter.in.request.OpenRestaurantRequest;
 import kdg.be.prog6.restaurant.adapter.in.request.UpdateDishRequest;
 import kdg.be.prog6.restaurant.adapter.in.response.RestaurantDto;
-import kdg.be.prog6.restaurant.domain.Restaurant;
-import kdg.be.prog6.restaurant.domain.exceptions.OwnerNotFoundException;
 import kdg.be.prog6.restaurant.domain.exceptions.RestaurantNotFoundException;
 import kdg.be.prog6.restaurant.domain.exceptions.DishNameNotUniqueException;
 import kdg.be.prog6.restaurant.domain.exceptions.TooManyPublishedDishesException;
@@ -16,18 +14,21 @@ import kdg.be.prog6.restaurant.adapter.in.request.SetRestaurantOpenRequest;
 import kdg.be.prog6.restaurant.adapter.in.request.ScheduleDishChangesRequest;
 import kdg.be.prog6.restaurant.adapter.in.response.ScheduleDishChangesResponse;
 import kdg.be.prog6.restaurant.domain.exceptions.InvalidScheduleDishChangesRequestException;
+import kdg.be.prog6.restaurant.domain.Cuisine;
+import kdg.be.prog6.restaurant.domain.Type;
+import kdg.be.prog6.restaurant.domain.FoodTag;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.*;
 
 import java.time.DayOfWeek;
 import java.time.Duration;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -35,7 +36,7 @@ import java.util.stream.Collectors;
 public class RestaurantController {
 
     private final OpenRestaurantUseCase openRestaurantUseCase;
-    private final FindAllRestaurantsPort findAllRestaurantsPort;
+    private final FindAllRestaurantsQuery findAllRestaurantsQuery;
     private final SetRestaurantOpenUseCase setRestaurantOpenUseCase;
     private final ApplyAllPendingDishChangesUseCase applyAllPendingDishChangesUseCase;
 
@@ -46,9 +47,11 @@ public class RestaurantController {
     private final MarkDishOutOfStockUseCase markOutOfStockUseCase;
     private final RestockDishUseCase restockDishUseCase;
     private final ScheduleDishChangesUseCase scheduleDishChangesUseCase;
+    private final FindRestaurantsQuery findRestaurantsQuery;
+    private final FindRestaurantByIdQuery findRestaurantByIdQuery;
 
     public RestaurantController(OpenRestaurantUseCase openRestaurantUseCase,
-                                FindAllRestaurantsPort findAllRestaurantsPort,
+                                FindAllRestaurantsQuery findAllRestaurantsQuery,
                                 SetRestaurantOpenUseCase setRestaurantOpenUseCase,
                                 ApplyAllPendingDishChangesUseCase applyAllPendingDishChangesUseCase,
                                 AddDishToDraftsUseCase addDishToDraftsUseCase,
@@ -57,9 +60,11 @@ public class RestaurantController {
                                 UnpublishDishUseCase unpublishDishUseCase,
                                 MarkDishOutOfStockUseCase markOutOfStockUseCase,
                                 RestockDishUseCase restockDishUseCase,
-                                ScheduleDishChangesUseCase scheduleDishChangesUseCase) {
+                                ScheduleDishChangesUseCase scheduleDishChangesUseCase,
+                                FindRestaurantsQuery findRestaurantsQuery,
+                                FindRestaurantByIdQuery findRestaurantByIdQuery) {
         this.openRestaurantUseCase = openRestaurantUseCase;
-        this.findAllRestaurantsPort = findAllRestaurantsPort;
+        this.findAllRestaurantsQuery = findAllRestaurantsQuery;
         this.setRestaurantOpenUseCase = setRestaurantOpenUseCase;
         this.applyAllPendingDishChangesUseCase = applyAllPendingDishChangesUseCase;
         this.addDishToDraftsUseCase = addDishToDraftsUseCase;
@@ -69,42 +74,65 @@ public class RestaurantController {
         this.markOutOfStockUseCase = markOutOfStockUseCase;
         this.restockDishUseCase = restockDishUseCase;
         this.scheduleDishChangesUseCase = scheduleDishChangesUseCase;
+        this.findRestaurantsQuery = findRestaurantsQuery;
+        this.findRestaurantByIdQuery = findRestaurantByIdQuery;
     }
 
-    private RestaurantDto toDto(Restaurant restaurant) {
-        return new RestaurantDto(
-                restaurant.getRestaurantId().uuid(),
-                restaurant.getName(),
-                restaurant.getAddress(),
-                restaurant.getUrl(),
-                restaurant.getDefaultPreparationTime(),
-                restaurant.getCuisine(),
-                restaurant.getOpeningHours(),
-                restaurant.isOpen()
-        );
+    private Cuisine parseCuisine(String cuisine) {
+        if (cuisine == null) return null;
+        return Cuisine.valueOf(cuisine.trim().toUpperCase());
     }
 
+    private Map<DayOfWeek, TimeRange> parseOpeningHours(Map<String, kdg.be.prog6.restaurant.adapter.in.request.TimeRangeDto> openingHours) {
+        if (openingHours == null || openingHours.isEmpty()) return Map.of();
+        return openingHours.entrySet().stream().collect(Collectors.toMap(
+                e -> DayOfWeek.valueOf(e.getKey().trim().toUpperCase()),
+                e -> {
+                    var dto = e.getValue();
+                    var open = LocalTime.parse(dto.open());
+                    var close = LocalTime.parse(dto.close());
+                    return new TimeRange(open, close);
+                }
+        ));
+    }
+
+    private Type parseType(String type) {
+        if (type == null) return null;
+        return Type.valueOf(type.trim().toUpperCase());
+    }
+
+    private List<FoodTag> parseFoodTags(List<String> tags) {
+        if (tags == null) return List.of();
+        return tags.stream().map(t -> FoodTag.valueOf(t.trim().toUpperCase())).toList();
+    }
+
+    @PreAuthorize("hasAuthority('owner')")
     @PostMapping("/restaurants")
-    public ResponseEntity<RestaurantDto> openRestaurant(@RequestBody OpenRestaurantRequest request) {
-        Map<DayOfWeek, TimeRange> parsedOpeningHours = request.openingHours();
-        if (parsedOpeningHours == null) parsedOpeningHours = Map.of();
+    public ResponseEntity<RestaurantDto> openRestaurant(@AuthenticationPrincipal Jwt jwt, @RequestBody OpenRestaurantRequest request) {
+        Map<DayOfWeek, TimeRange> parsedOpeningHours;
+        Cuisine cuisine;
+        try {
+            parsedOpeningHours = parseOpeningHours(request.openingHours());
+            cuisine = parseCuisine(request.cuisine());
+        } catch (Exception ex) {
+            return ResponseEntity.badRequest().build();
+        }
 
+        UUID ownerIdFromToken = UUID.fromString(jwt.getSubject());
         OpenRestaurantCommand command = new OpenRestaurantCommand(
-                request.ownerId(),
+                ownerIdFromToken,
                 request.name(),
                 request.fullAddress(),
                 request.contactEmail(),
                 request.pictureUrls(),
                 Duration.ofMinutes(request.defaultPreparationTimeInMinutes()),
-                request.cuisine(),
+                cuisine,
                 parsedOpeningHours
         );
 
         try {
-            Restaurant restaurant = this.openRestaurantUseCase.openRestaurant(command);
-            return ResponseEntity.ok(toDto(restaurant));
-        } catch (OwnerNotFoundException e) {
-            return ResponseEntity.notFound().build();
+            RestaurantDto restaurant = this.openRestaurantUseCase.openRestaurant(command);
+            return ResponseEntity.ok(restaurant);
         } catch (Exception e) {
             return ResponseEntity.status(500).build();
         }
@@ -112,28 +140,35 @@ public class RestaurantController {
 
     @GetMapping("/restaurants")
     public ResponseEntity<List<RestaurantDto>> findAll() {
-        List<RestaurantDto> restaurantDtos = this.findAllRestaurantsPort.findAll().stream()
-                .map(this::toDto)
-                .collect(Collectors.toList());
-
+        List<RestaurantDto> restaurantDtos = this.findAllRestaurantsQuery.findAll();
         return ResponseEntity.ok(restaurantDtos);
     }
 
+    @PreAuthorize("hasAuthority('owner') and @restaurantOwnershipSecurity.isOwner(authentication.name, #restaurantId)")
     @PostMapping("/restaurants/{restaurantId}/dishes")
     public ResponseEntity<RestaurantDto> addDishToDrafts(@PathVariable UUID restaurantId, @RequestBody UpdateDishRequest request) {
+        Type type;
+        List<FoodTag> tags;
+        try {
+            type = parseType(request.type());
+            tags = parseFoodTags(request.foodTags());
+        } catch (Exception ex) {
+            return ResponseEntity.badRequest().build();
+        }
+
         AddDishToDraftsCommand cmd = new AddDishToDraftsCommand(
                 restaurantId,
                 request.name(),
-                request.type(),
-                request.foodTags(),
+                type,
+                tags,
                 request.description(),
                 request.price(),
                 request.picture()
         );
 
         try {
-            Restaurant restaurant = addDishToDraftsUseCase.addDishToDrafts(cmd);
-            return ResponseEntity.ok(toDto(restaurant));
+            RestaurantDto restaurant = addDishToDraftsUseCase.addDishToDrafts(cmd);
+            return ResponseEntity.ok(restaurant);
         } catch (RestaurantNotFoundException e) {
             return ResponseEntity.notFound().build();
         } catch (DishNameNotUniqueException e) {
@@ -143,22 +178,32 @@ public class RestaurantController {
         }
     }
 
+    @PreAuthorize("hasAuthority('owner') and @restaurantOwnershipSecurity.isOwner(authentication.name, #restaurantId)")
     @PutMapping("/restaurants/{restaurantId}/dishes/{dishId}")
     public ResponseEntity<RestaurantDto> updateDraftDish(@PathVariable UUID restaurantId, @PathVariable UUID dishId, @RequestBody UpdateDishRequest request) {
+        Type type;
+        List<FoodTag> tags;
+        try {
+            type = parseType(request.type());
+            tags = parseFoodTags(request.foodTags());
+        } catch (Exception ex) {
+            return ResponseEntity.badRequest().build();
+        }
+
         UpdateDraftDishCommand cmd = new UpdateDraftDishCommand(
                 restaurantId,
                 dishId,
                 request.name(),
-                request.type(),
-                request.foodTags(),
+                type,
+                tags,
                 request.description(),
                 request.price(),
                 request.picture()
         );
 
         try {
-            Restaurant restaurant = updateDraftDishUseCase.updateDraftDish(cmd);
-            return ResponseEntity.ok(toDto(restaurant));
+            RestaurantDto restaurant = updateDraftDishUseCase.updateDraftDish(cmd);
+            return ResponseEntity.ok(restaurant);
         } catch (RestaurantNotFoundException e) {
             return ResponseEntity.notFound().build();
         } catch (DishNameNotUniqueException e) {
@@ -170,12 +215,13 @@ public class RestaurantController {
         }
     }
 
+    @PreAuthorize("hasAuthority('owner') and @restaurantOwnershipSecurity.isOwner(authentication.name, #restaurantId)")
     @PostMapping("/restaurants/{restaurantId}/dishes/{dishId}/publish")
     public ResponseEntity<RestaurantDto> publishDish(@PathVariable UUID restaurantId, @PathVariable UUID dishId) {
         PublishDishCommand cmd = new PublishDishCommand(restaurantId, dishId);
         try {
-            Restaurant restaurant = publishDishUseCase.publishDish(cmd);
-            return ResponseEntity.ok(toDto(restaurant));
+            RestaurantDto restaurant = publishDishUseCase.publishDish(cmd);
+            return ResponseEntity.ok(restaurant);
         } catch (RestaurantNotFoundException e) {
             return ResponseEntity.notFound().build();
         } catch (TooManyPublishedDishesException e) {
@@ -187,12 +233,13 @@ public class RestaurantController {
         }
     }
 
+    @PreAuthorize("hasAuthority('owner') and @restaurantOwnershipSecurity.isOwner(authentication.name, #restaurantId)")
     @PostMapping("/restaurants/{restaurantId}/dishes/{dishId}/unpublish")
     public ResponseEntity<RestaurantDto> unpublishDish(@PathVariable UUID restaurantId, @PathVariable UUID dishId) {
         UnpublishDishCommand cmd = new UnpublishDishCommand(restaurantId, dishId);
         try {
-            Restaurant restaurant = unpublishDishUseCase.unpublishDish(cmd);
-            return ResponseEntity.ok(toDto(restaurant));
+            RestaurantDto restaurant = unpublishDishUseCase.unpublishDish(cmd);
+            return ResponseEntity.ok(restaurant);
         } catch (RestaurantNotFoundException e) {
             return ResponseEntity.notFound().build();
         } catch (InvalidDishStatusTransitionException | DishNotFoundException e) {
@@ -202,12 +249,13 @@ public class RestaurantController {
         }
     }
 
+    @PreAuthorize("hasAuthority('owner') and @restaurantOwnershipSecurity.isOwner(authentication.name, #restaurantId)")
     @PostMapping("/restaurants/{restaurantId}/dishes/{dishId}/out-of-stock")
     public ResponseEntity<RestaurantDto> markOutOfStock(@PathVariable UUID restaurantId, @PathVariable UUID dishId) {
         MarkDishOutOfStockCommand cmd = new MarkDishOutOfStockCommand(restaurantId, dishId);
         try {
-            Restaurant restaurant = markOutOfStockUseCase.markOutOfStock(cmd);
-            return ResponseEntity.ok(toDto(restaurant));
+            RestaurantDto restaurant = markOutOfStockUseCase.markOutOfStock(cmd);
+            return ResponseEntity.ok(restaurant);
         } catch (RestaurantNotFoundException e) {
             return ResponseEntity.notFound().build();
         } catch (InvalidDishStatusTransitionException | DishNotFoundException e) {
@@ -217,12 +265,13 @@ public class RestaurantController {
         }
     }
 
+    @PreAuthorize("hasAuthority('owner') and @restaurantOwnershipSecurity.isOwner(authentication.name, #restaurantId)")
     @PostMapping("/restaurants/{restaurantId}/dishes/{dishId}/restock")
     public ResponseEntity<RestaurantDto> restockDish(@PathVariable UUID restaurantId, @PathVariable UUID dishId) {
         RestockDishCommand cmd = new RestockDishCommand(restaurantId, dishId);
         try {
-            Restaurant restaurant = restockDishUseCase.restockDish(cmd);
-            return ResponseEntity.ok(toDto(restaurant));
+            RestaurantDto restaurant = restockDishUseCase.restockDish(cmd);
+            return ResponseEntity.ok(restaurant);
         } catch (RestaurantNotFoundException e) {
             return ResponseEntity.notFound().build();
         } catch (InvalidDishStatusTransitionException | DishNotFoundException e) {
@@ -232,12 +281,13 @@ public class RestaurantController {
         }
     }
 
+    @PreAuthorize("hasAuthority('owner') and @restaurantOwnershipSecurity.isOwner(authentication.name, #restaurantId)")
     @PostMapping("/restaurants/{restaurantId}/open")
     public ResponseEntity<RestaurantDto> setRestaurantOpen(@PathVariable UUID restaurantId, @RequestBody SetRestaurantOpenRequest request) {
         SetRestaurantOpenCommand cmd = new SetRestaurantOpenCommand(restaurantId, request.open());
         try {
-            Restaurant restaurant = setRestaurantOpenUseCase.setRestaurantOpen(cmd);
-            return ResponseEntity.ok(toDto(restaurant));
+            RestaurantDto restaurant = setRestaurantOpenUseCase.setRestaurantOpen(cmd);
+            return ResponseEntity.ok(restaurant);
         } catch (RestaurantNotFoundException e) {
             return ResponseEntity.notFound().build();
         } catch (Exception e) {
@@ -245,12 +295,13 @@ public class RestaurantController {
         }
     }
 
+    @PreAuthorize("hasAuthority('owner') and @restaurantOwnershipSecurity.isOwner(authentication.name, #restaurantId)")
     @PostMapping("/restaurants/{restaurantId}/dishes/apply-pending")
     public ResponseEntity<RestaurantDto> applyAllPendingDishChanges(@PathVariable UUID restaurantId) {
         ApplyAllPendingDishChangesCommand cmd = new ApplyAllPendingDishChangesCommand(restaurantId);
         try {
-            Restaurant restaurant = applyAllPendingDishChangesUseCase.applyAllPendingDishChanges(cmd);
-            return ResponseEntity.ok(toDto(restaurant));
+            RestaurantDto restaurant = applyAllPendingDishChangesUseCase.applyAllPendingDishChanges(cmd);
+            return ResponseEntity.ok(restaurant);
         } catch (RestaurantNotFoundException e) {
             return ResponseEntity.notFound().build();
         } catch (TooManyPublishedDishesException e) {
@@ -260,6 +311,7 @@ public class RestaurantController {
         }
     }
 
+    @PreAuthorize("hasAuthority('owner') and @restaurantOwnershipSecurity.isOwner(authentication.name, #restaurantId)")
     @PostMapping("/restaurants/{restaurantId}/dishes/schedule-changes")
     public ResponseEntity<ScheduleDishChangesResponse> scheduleDishChanges(@PathVariable UUID restaurantId, @RequestBody ScheduleDishChangesRequest request) {
         try {
@@ -283,5 +335,33 @@ public class RestaurantController {
         } catch (Exception e) {
             return ResponseEntity.status(500).build();
         }
+    }
+
+    @GetMapping("/restaurants/{restaurantId}")
+    public ResponseEntity<RestaurantDto> findById(@PathVariable UUID restaurantId) {
+        Optional<RestaurantDto> restaurant = findRestaurantByIdQuery.findById(restaurantId);
+        return restaurant.map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/restaurants/search")
+    public ResponseEntity<List<RestaurantDto>> search(
+            @RequestParam(required = false) kdg.be.prog6.restaurant.domain.Cuisine cuisine,
+            @RequestParam(required = false) String priceRange,
+            @RequestParam(required = false) Double maxDistanceKm,
+            @RequestParam(required = false) Integer maxEstimatedMinutes,
+            @RequestParam(required = false) Double originLat,
+            @RequestParam(required = false) Double originLng
+    ) {
+        var criteria = new FindRestaurantsQuery.Criteria(
+                Optional.ofNullable(cuisine),
+                Optional.ofNullable(priceRange),
+                Optional.ofNullable(maxDistanceKm),
+                Optional.ofNullable(maxEstimatedMinutes),
+                Optional.ofNullable(originLat),
+                Optional.ofNullable(originLng)
+        );
+        var matches = findRestaurantsQuery.find(criteria);
+        return ResponseEntity.ok(matches);
     }
 }

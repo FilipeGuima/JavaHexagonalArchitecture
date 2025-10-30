@@ -1,5 +1,6 @@
 package kdg.be.prog6.restaurant.core;
 
+import kdg.be.prog6.restaurant.adapter.in.response.RestaurantDto;
 import kdg.be.prog6.restaurant.domain.DishId;
 import kdg.be.prog6.restaurant.domain.Restaurant;
 import kdg.be.prog6.restaurant.domain.RestaurantId;
@@ -7,13 +8,12 @@ import kdg.be.prog6.restaurant.domain.exceptions.RestaurantNotFoundException;
 import kdg.be.prog6.restaurant.port.in.RestockDishCommand;
 import kdg.be.prog6.restaurant.port.in.RestockDishUseCase;
 import kdg.be.prog6.restaurant.port.out.LoadRestaurantPort;
-import kdg.be.prog6.restaurant.port.out.UpdateRestaurantPort;
+import kdg.be.prog6.restaurant.port.out.SaveRestaurantPort;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 public class RestockDishUseCaseImpl implements RestockDishUseCase {
@@ -21,26 +21,32 @@ public class RestockDishUseCaseImpl implements RestockDishUseCase {
     private final Logger logger = LoggerFactory.getLogger(RestockDishUseCaseImpl.class);
 
     private final LoadRestaurantPort loadRestaurantPort;
-    private final List<UpdateRestaurantPort> updateRestaurantPorts;
+    private final SaveRestaurantPort saveRestaurantPort;
+    private final ApplicationEventPublisher eventPublisher;
 
-    public RestockDishUseCaseImpl(LoadRestaurantPort loadRestaurantPort, List<UpdateRestaurantPort> updateRestaurantPorts) {
+    public RestockDishUseCaseImpl(LoadRestaurantPort loadRestaurantPort,
+                                  SaveRestaurantPort saveRestaurantPort,
+                                  ApplicationEventPublisher eventPublisher) {
         this.loadRestaurantPort = loadRestaurantPort;
-        this.updateRestaurantPorts = updateRestaurantPorts;
+        this.saveRestaurantPort = saveRestaurantPort;
+        this.eventPublisher = eventPublisher;
     }
 
     @Override
     @Transactional
-    public Restaurant restockDish(RestockDishCommand command) throws RestaurantNotFoundException {
+    public RestaurantDto restockDish(RestockDishCommand command) throws RestaurantNotFoundException {
         RestaurantId restaurantId = RestaurantId.of(command.restaurantId());
         Restaurant restaurant = loadRestaurantPort.loadById(restaurantId)
-                .orElseThrow(() -> RestaurantId.notFound(restaurantId));
+                .orElseThrow(() -> new RestaurantNotFoundException(String.format("Restaurant with ID %s was not found", restaurantId.uuid())));
 
         logger.info("Restocking dish {} for restaurant {}", command.dishId(), restaurantId.uuid());
         restaurant.markBackInStock(new DishId(command.dishId()));
 
-        updateRestaurantPorts.forEach(port -> port.update(restaurant));
+        saveRestaurantPort.update(restaurant);
+        restaurant.getDomainEvents().forEach(eventPublisher::publishEvent);
+        restaurant.getDomainEvents().clear();
         logger.info("Restocked dish {} for restaurant {}", command.dishId(), restaurantId.uuid());
 
-        return restaurant;
+        return RestaurantDtoMapper.toDto(restaurant);
     }
 }

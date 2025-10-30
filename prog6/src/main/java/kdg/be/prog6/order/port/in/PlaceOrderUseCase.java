@@ -1,7 +1,7 @@
 package kdg.be.prog6.order.port.in;
 
-import kdg.be.prog6.order.domain.Order;
+import kdg.be.prog6.order.adapter.in.response.OrderDto;
 
 public interface PlaceOrderUseCase {
-    Order placeOrder(PlaceOrderCommand command);
+    OrderDto placeOrder(PlaceOrderCommand command);
 }

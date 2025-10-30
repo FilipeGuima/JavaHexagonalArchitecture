@@ -20,5 +20,10 @@ public class RestaurantInfoProjectionAdapter implements LoadRestaurantInfoPort {
         return repository.findByRestaurantId(restaurantId)
                 .map(RestaurantInfoProjectionJpaEntity::getDefaultPreparationMinutes);
     }
-}
 
+    @Override
+    public Optional<Boolean> isRestaurantOpen(UUID restaurantId) {
+        return repository.findByRestaurantId(restaurantId)
+                .map(RestaurantInfoProjectionJpaEntity::isOpen);
+    }
+}

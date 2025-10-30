@@ -13,12 +13,13 @@ public record RestaurantOpenedEvent(
         UUID ownerId,
         UUID restaurantId,
         String restaurantName,
+        String address,
         Map<DayOfWeek, TimeRangePayload> openingHours,
         Duration defaultPreparationTime
 ) implements DomainEvent {
 
-    public RestaurantOpenedEvent(UUID ownerId, UUID restaurantId, String restaurantName, Map<DayOfWeek, TimeRangePayload> openingHours, Duration defaultPreparationTime) {
-        this(LocalDateTime.now(), ownerId, restaurantId, restaurantName, openingHours, defaultPreparationTime);
+    public RestaurantOpenedEvent(UUID ownerId, UUID restaurantId, String restaurantName, String address, Map<DayOfWeek, TimeRangePayload> openingHours, Duration defaultPreparationTime) {
+        this(LocalDateTime.now(), ownerId, restaurantId, restaurantName, address, openingHours, defaultPreparationTime);
     }
 
 }

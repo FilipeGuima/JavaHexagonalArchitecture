@@ -7,27 +7,30 @@ import org.springframework.util.Assert;
 import java.util.List;
 import java.util.UUID;
 
+import kdg.be.prog6.order.domain.exceptions.InvalidBasketException;
+
 public record PlaceOrderCommand(
         UUID restaurantId,
-        Address pickupAddress,
-        Coordinates pickupCoordinates,
+        String customerName,
+        String customerEmail,
         Address dropoffAddress,
         Coordinates dropoffCoordinates,
         List<BasketItem> basket
 ) {
     public PlaceOrderCommand {
         Assert.notNull(restaurantId, "restaurantId is required");
-        Assert.notNull(pickupAddress, "pickupAddress is required");
-        Assert.notNull(pickupCoordinates, "pickupCoordinates is required");
+        Assert.hasText(customerName, "customerName is required");
+        Assert.hasText(customerEmail, "customerEmail is required");
         Assert.notNull(dropoffAddress, "dropoffAddress is required");
         Assert.notNull(dropoffCoordinates, "dropoffCoordinates is required");
-        if (basket != null) {
-            basket.forEach(item -> {
-                Assert.notNull(item, "basket item must not be null");
-                Assert.notNull(item.dishId(), "basket item dishId is required");
-                Assert.isTrue(item.quantity() > 0, "basket item quantity must be > 0");
-            });
+        if (basket == null || basket.isEmpty()) {
+            throw new InvalidBasketException("Basket must contain at least one item");
         }
+        basket.forEach(item -> {
+            Assert.notNull(item, "basket item must not be null");
+            Assert.notNull(item.dishId(), "basket item dishId is required");
+            Assert.isTrue(item.quantity() > 0, "basket item quantity must be > 0");
+        });
     }
 
     public record BasketItem(UUID dishId, int quantity) {}

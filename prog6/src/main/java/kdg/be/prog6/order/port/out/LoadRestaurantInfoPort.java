@@ -5,4 +5,5 @@ import java.util.UUID;
 
 public interface LoadRestaurantInfoPort {
     Optional<Integer> findDefaultPreparationMinutes(UUID restaurantId);
+    Optional<Boolean> isRestaurantOpen(UUID restaurantId);
 }

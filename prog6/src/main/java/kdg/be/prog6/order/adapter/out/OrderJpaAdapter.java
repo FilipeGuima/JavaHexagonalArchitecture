@@ -6,7 +6,7 @@ import kdg.be.prog6.order.domain.Order;
 import kdg.be.prog6.order.domain.OrderId;
 import kdg.be.prog6.order.domain.OrderStatus;
 import kdg.be.prog6.order.port.out.LoadOrderPort;
-import kdg.be.prog6.order.port.out.UpdateOrderPort;
+import kdg.be.prog6.order.port.out.SaveOrderPort;
 import org.springframework.stereotype.Repository;
 
 import java.time.Instant;
@@ -14,9 +14,10 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import kdg.be.prog6.order.domain.OrderItem;
 
 @Repository
-public class OrderJpaAdapter implements LoadOrderPort, UpdateOrderPort {
+public class OrderJpaAdapter implements LoadOrderPort, SaveOrderPort {
 
     private final OrderJpaRepository repository;
 
@@ -45,7 +46,7 @@ public class OrderJpaAdapter implements LoadOrderPort, UpdateOrderPort {
     }
 
     @Override
-    public Order update(Order order) {
+    public Order save(Order order) {
         OrderJpaEntity entity = mapToOrderJpaEntity(order);
         repository.save(entity);
         return order;
@@ -60,6 +61,9 @@ public class OrderJpaAdapter implements LoadOrderPort, UpdateOrderPort {
                 entity.getDropoffStreet(), entity.getDropoffHouseNumber(), entity.getDropoffPostalCode(), entity.getDropoffCity(), entity.getDropoffCountry()
         );
         Coordinates dropoffCoords = new Coordinates(entity.getDropoffLat(), entity.getDropoffLng());
+        java.util.List<OrderItem> items = entity.getItems() == null ? java.util.List.of() : entity.getItems().stream()
+                .map(i -> new OrderItem(i.getDishId(), i.getDishName(), i.getQuantity(), i.getPriceAtPurchase()))
+                .toList();
         Order domain = new Order(
                 new OrderId(entity.getId()),
                 entity.getRestaurantId(),
@@ -69,7 +73,10 @@ public class OrderJpaAdapter implements LoadOrderPort, UpdateOrderPort {
                 dropoffCoords,
                 OrderStatus.valueOf(entity.getStatus()),
                 entity.getCreatedAt(),
-                entity.getUpdatedAt()
+                entity.getUpdatedAt(),
+                entity.getCustomerName(),
+                entity.getCustomerEmail(),
+                items
         );
         if (entity.getCourierLat() != null && entity.getCourierLng() != null) {
             domain.updateCourierLocation(new Coordinates(entity.getCourierLat(), entity.getCourierLng()));
@@ -78,9 +85,14 @@ public class OrderJpaAdapter implements LoadOrderPort, UpdateOrderPort {
     }
 
     private OrderJpaEntity mapToOrderJpaEntity(Order order) {
+        java.util.List<OrderItemEmbeddable> items = order.getItems() == null ? java.util.List.of() : order.getItems().stream()
+                .map(i -> new OrderItemEmbeddable(i.getDishId(), i.getDishName(), i.getQuantity(), i.getPriceAtPurchase()))
+                .toList();
         OrderJpaEntity entity = new OrderJpaEntity(
                 order.getOrderId().uuid(),
                 order.getRestaurantId(),
+                order.getCustomerName(),
+                order.getCustomerEmail(),
                 order.getPickupAddress().street(),
                 order.getPickupAddress().houseNumber(),
                 order.getPickupAddress().postalCode(),
@@ -95,6 +107,7 @@ public class OrderJpaAdapter implements LoadOrderPort, UpdateOrderPort {
                 order.getDeliveryAddress().country(),
                 order.getDeliveryCoordinates().latitude(),
                 order.getDeliveryCoordinates().longitude(),
+                items,
                 order.getStatus().name(),
                 order.getCreatedAt(),
                 order.getUpdatedAt()

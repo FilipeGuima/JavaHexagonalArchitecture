@@ -21,7 +21,7 @@ public class EstimateDeliveryTimeQueryImpl implements EstimateDeliveryTimeQuery 
     @Override
     public Result estimate(java.util.UUID restaurantId, double restaurantLat, double restaurantLng, double customerLat, double customerLng) {
         long acceptedCount = loadOrderPort.countAcceptedByRestaurant(restaurantId);
-        long busynessFactor = Math.max(1, acceptedCount); \
+        long busynessFactor = Math.max(1, acceptedCount);
 
         double distanceKm = haversine(restaurantLat, restaurantLng, customerLat, customerLng);
 

@@ -38,6 +38,10 @@ public class Order {
 
     private Coordinates courierLocation;
 
+    private final String customerName;
+    private final String customerEmail;
+    private final List<OrderItem> items;
+
     public Order(OrderId orderId,
                   UUID restaurantId,
                   Address pickupAddress,
@@ -46,7 +50,10 @@ public class Order {
                   Coordinates deliveryCoordinates,
                   OrderStatus status,
                   Instant createdAt,
-                  Instant updatedAt) {
+                  Instant updatedAt,
+                  String customerName,
+                  String customerEmail,
+                  List<OrderItem> items) {
         this.orderId = Objects.requireNonNull(orderId, "orderId");
         this.restaurantId = Objects.requireNonNull(restaurantId, "restaurantId");
         this.pickupAddress = Objects.requireNonNull(pickupAddress, "pickupAddress");
@@ -56,15 +63,21 @@ public class Order {
         this.status = Objects.requireNonNull(status, "status");
         this.createdAt = Objects.requireNonNull(createdAt, "createdAt");
         this.updatedAt = Objects.requireNonNull(updatedAt, "updatedAt");
+        this.customerName = Objects.requireNonNull(customerName, "customerName");
+        this.customerEmail = Objects.requireNonNull(customerEmail, "customerEmail");
+        this.items = items == null ? List.of() : List.copyOf(items);
     }
 
     public static Order create(UUID restaurantId,
                                Address pickupAddress,
                                Coordinates pickupCoordinates,
                                Address deliveryAddress,
-                               Coordinates deliveryCoordinates) {
+                               Coordinates deliveryCoordinates,
+                               String customerName,
+                               String customerEmail,
+                               List<OrderItem> items) {
         Instant now = Instant.now();
-        Order order = new Order(OrderId.create(), restaurantId, pickupAddress, pickupCoordinates, deliveryAddress, deliveryCoordinates, OrderStatus.PENDING, now, now);
+        Order order = new Order(OrderId.create(), restaurantId, pickupAddress, pickupCoordinates, deliveryAddress, deliveryCoordinates, OrderStatus.PENDING, now, now, customerName, customerEmail, items);
 
         order.domainEvents.add(new OrderPlacedEvent(
                 order.orderId.uuid(),
@@ -142,6 +155,9 @@ public class Order {
     public Instant getUpdatedAt() { return updatedAt; }
     public List<DomainEvent> getDomainEvents() { return domainEvents; }
     public Coordinates getCourierLocation() { return courierLocation; }
+    public String getCustomerName() { return customerName; }
+    public String getCustomerEmail() { return customerEmail; }
+    public List<OrderItem> getItems() { return items; }
 
     @Override
     public String toString() {

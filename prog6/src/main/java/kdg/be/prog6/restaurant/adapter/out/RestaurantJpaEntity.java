@@ -12,9 +12,11 @@ import java.util.UUID;
 public class RestaurantJpaEntity {
     @Id
     private UUID id;
+    private UUID ownerId;
     private String name;
     private String address;
     private String url;
+    private String contactEmail;
     @Enumerated(EnumType.STRING)
     private Cuisine cuisine;
 
@@ -34,9 +36,11 @@ public class RestaurantJpaEntity {
 
     public RestaurantJpaEntity(
             UUID id,
+            UUID ownerId,
             String name,
             String address,
             String url,
+            String contactEmail,
             Cuisine cuisine,
             Set<OpeningHourJpaEntity> openingHours,
             Set<DishJpaEntity> menu,
@@ -44,15 +48,20 @@ public class RestaurantJpaEntity {
             boolean open
     ) {
         this.id = id;
+        this.ownerId = ownerId;
         this.name = name;
         this.address = address;
         this.url = url;
+        this.contactEmail = contactEmail;
         this.cuisine = cuisine;
         this.openingHours = openingHours;
         this.menu = menu;
         this.defaultPreparationTime = defaultPreparationTime;
         this.open = open;
     }
+
+    public UUID getOwnerId() { return ownerId; }
+    public void setOwnerId(UUID ownerId) { this.ownerId = ownerId; }
 
     public String getAddress() {
         return address;
@@ -120,4 +129,7 @@ public class RestaurantJpaEntity {
 
     public boolean isOpen() { return open; }
     public void setOpen(boolean open) { this.open = open; }
+
+    public String getContactEmail() { return contactEmail; }
+    public void setContactEmail(String contactEmail) { this.contactEmail = contactEmail; }
 }

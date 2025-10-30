@@ -5,6 +5,7 @@ import kdg.be.prog6.restaurant.domain.TimeRange;
 
 import java.time.DayOfWeek;
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -16,6 +17,7 @@ public record RestaurantDto(
         Duration defaultPreparationTime,
         Cuisine cuisine,
         Map<DayOfWeek, TimeRange> openingHours,
-        boolean open
+        boolean open,
+        List<DishDto> menu
 ) {
 }

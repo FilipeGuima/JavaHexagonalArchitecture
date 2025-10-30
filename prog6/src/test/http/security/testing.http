@@ -1,0 +1,148 @@
+### ---
+### KDG Authorization Test Scenario
+### ---
+###
+### This scenario tests the following security rules:
+### 1. Public endpoints (GET /restaurants, POST /orders) are accessible.
+### 2. Owner-only endpoints (POST /restaurants) require the 'owner' role.
+### 3. Resource-specific endpoints (managing a restaurant or order) require
+###    both the 'owner' role AND ownership of that specific resource.
+###
+### ---
+### Step 1: Obtain access token for Owner A
+### (Assumes Keycloak user 'owner' with password 'owner')
+POST http://localhost:8180/realms/keepdishesgoing/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+client_id=backend-client&client_secret=zxW98O7bAP9nZHUsA78LlvnvFnDddDRy&username=owner&password=owner&grant_type=password&scope=openid
+
+> {% client.global.set("access_token_ownerA", response.body.access_token);
+%}
+
+### ---
+### Step 2: Obtain access token for Owner B
+### (Assumes Keycloak user 'owner2' with password 'owner2')
+POST http://localhost:8180/realms/keepdishesgoing/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+client_id=backend-client&client_secret=zxW98O7bAP9nZHUsA78LlvnvFnDddDRy&username=owner2&password=owner2&grant_type=password&scope=openid
+
+> {% client.global.set("access_token_ownerB", response.body.access_token);
+%}
+
+### ---
+### Step 3: Public Endpoint Test (Anonymous)
+### GET /restaurants is public (defined in SecurityConfig.java)
+### EXPECT: 200 OK
+GET http://localhost:8080/restaurants
+
+
+### ---
+### Step 4: Owner A opens a new restaurant
+### Tests: @PreAuthorize("hasAuthority('owner')")
+### The controller will use the ownerId from the token, not the body.
+### We must include an `ownerId` in the body to match the OpenRestaurantRequest DTO.
+### EXPECT: 200 OK
+POST http://localhost:8080/restaurants
+Authorization: Bearer {{access_token_ownerA}}
+Content-Type: application/json
+
+{
+  "name": "Owner A's Test Cafe",
+  "fullAddress": "123 Auth Street, Testville",
+  "contactEmail": "ownera@example.com",
+  "pictureUrls": "http://example.com/pic.jpg",
+  "defaultPreparationTimeInMinutes": 15,
+  "cuisine": "ITALIAN",
+  "openingHours": {
+    "MONDAY": "09:00-17:00"
+  }
+}
+
+> {% client.global.set("restaurant_id_ownerA", response.body.restaurantId);
+%}
+
+### ---
+### Step 5: Owner B (Wrong Owner) tries to modify Owner A's restaurant
+### Tests: @PreAuthorize("... @restaurantOwnershipSecurity.isOwner(...)")
+### EXPECT: 403 Forbidden
+POST http://localhost:8080/restaurants/{{restaurant_id_ownerA}}/open
+Authorization: Bearer {{access_token_ownerB}}
+Content-Type: application/json
+
+{
+  "open": false
+}
+
+### ---
+### Step 6: Owner A (Correct Owner) modifies their own restaurant
+### Tests: @PreAuthorize("... @restaurantOwnershipSecurity.isOwner(...)")
+### EXPECT: 200 OK
+POST http://localhost:8080/restaurants/{{restaurant_id_ownerA}}/open
+Authorization: Bearer {{access_token_ownerA}}
+Content-Type: application/json
+
+{
+  "open": false
+}
+
+### ---
+### Step 7: Public places an order at Owner A's restaurant
+### POST /orders is public (defined in SecurityConfig.java)
+### We use an empty basket [] to avoid the untestable dishId problem.
+### EXPECT: 200 OK
+POST http://localhost:8080/orders
+Content-Type: application/json
+
+{
+  "restaurantId": "{{restaurant_id_ownerA}}",
+  "customerName": "Test Customer",
+  "customerEmail": "customer@example.com",
+  "pickupAddress": {"street": "Kitchen St", "houseNumber": "1", "postalCode": "1000", "city": "City"},
+  "pickupCoordinates": {"latitude": 50.85, "longitude": 4.35},
+  "dropoffAddress": {"street": "Customer Ave", "houseNumber": "99", "postalCode": "1000", "city": "City"},
+  "dropoffCoordinates": {"latitude": 50.86, "longitude": 4.36},
+  "basket": []
+}
+
+> {% client.global.set("order_id_ownerA", response.body.orderId);
+%}
+
+### ---
+### Step 8: Owner B (Wrong Owner) tries to accept Owner A's order
+### Tests: @PreAuthorize("... @orderOwnershipSecurity.isOwner(...)")
+### EXPECT: 403 Forbidden
+POST http://localhost:8080/orders/{{order_id_ownerA}}/accept
+Authorization: Bearer {{access_token_ownerB}}
+
+### ---
+### Step 9: Owner A (Correct Owner) accepts their own order
+### Tests: @PreAuthorize("... @orderOwnershipSecurity.isOwner(...)")
+### EXPECT: 200 OK
+POST http://localhost:8080/orders/{{order_id_ownerA}}/accept
+Authorization: Bearer {{access_token_ownerA}}
+
+### ---
+### Step 10: Owner A (Correct Owner) marks the order as ready
+### Tests: @PreAuthorize("... @orderOwnershipSecurity.isOwner(...)")
+### EXPECT: 200 OK
+POST http://localhost:8080/orders/{{order_id_ownerA}}/ready
+Authorization: Bearer {{access_token_ownerA}}
+
+### ---
+### Step 11: Anonymous user tries to access a secured endpoint (missing token)
+### Tests: anyRequest().authenticated()
+### EXPECT: 401 Unauthorized
+POST http://localhost:8080/orders/{{order_id_ownerA}}/reject
+Content-Type: application/json
+
+{
+  "reason": "Test"
+}
+
+### ---
+### Step 12: User with an invalid token tries to access a secured endpoint
+### Tests: anyRequest().authenticated()
+### EXPECT: 401 Unauthorized
+POST http://localhost:8080/orders/{{order_id_ownerA}}/dispatch
+Authorization: Bearer invalid.token.here

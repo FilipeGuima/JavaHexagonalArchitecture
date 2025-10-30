@@ -1,0 +1,208 @@
+### Obtain access token for Owner A
+POST http://localhost:8180/realms/keepdishesgoing/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+client_id=backend-client&client_secret=zxW98O7bAP9nZHUsA78LlvnvFnDddDRy&username=owner&password=owner&grant_type=password&scope=openid
+
+> {% client.global.set("access_token_ownerA", response.body.access_token); %}
+
+###
+# @name getDishInfo
+GET http://localhost:8080/restaurants/{{restaurant_id_ownerA}}
+Authorization: Bearer {{access_token_ownerA}}
+
+> {%
+    var menu = response.body.menu;
+    var firstDish = menu[0];
+    client.global.set("dish_id_pizza", firstDish.dishId);
+    client.global.set("dish_name_pizza", firstDish.dishName);
+    client.global.set("dish_price_pizza", firstDish.price);
+    client.log("Re-captured Dish ID: " + firstDish.dishId);
+%}
+
+###
+### US-8: As an owner, I want to mark a dish out of stock
+###
+POST http://localhost:8080/restaurants/{{restaurant_id_ownerA}}/dishes/{{dish_id_pizza}}/out-of-stock
+Authorization: Bearer {{access_token_ownerA}}
+
+###
+### US-21: As a customer, I want checkout to be blocked if a dish is out of stock
+###
+POST http://localhost:8080/orders
+Content-Type: application/json
+
+{
+  "restaurantId": "{{restaurant_id_ownerA}}",
+  "customerName": "Bad-Timing Customer",
+  "customerEmail": "bad@example.com",
+  "pickupAddress": {"street": "Restaurant St", "houseNumber": "1", "postalCode": "1000", "city": "City", "country": "BE"},
+  "pickupCoordinates": {"latitude": 50.85, "longitude": 4.35},
+  "dropoffAddress": {"street": "Customer Ave", "houseNumber": "99", "postalCode": "1000", "city": "City", "country": "BE"},
+  "dropoffCoordinates": {"latitude": 50.86, "longitude": 4.36},
+  "basket": [
+    {
+      "dishId": "{{dish_id_pizza}}",
+      "dishName": "{{dish_name_pizza}}",
+      "quantity": 1,
+      "priceAtPurchase": {{dish_price_pizza}}
+    }
+  ]
+}
+
+###
+### US-8: As an owner, I want to mark a dish back in stock
+###
+POST http://localhost:8080/restaurants/{{restaurant_id_ownerA}}/dishes/{{dish_id_pizza}}/restock
+Authorization: Bearer {{access_token_ownerA}}
+
+###
+### US-9: As an owner, I want to manually close the restaurant
+###
+POST http://localhost:8080/restaurants/{{restaurant_id_ownerA}}/open
+Authorization: Bearer {{access_token_ownerA}}
+Content-Type: application/json
+
+{
+  "open": false
+}
+###
+###
+### US-9 / US-21: As a customer, I can't place an order if the restaurant is closed
+###
+POST http://localhost:8080/orders
+Content-Type: application/json
+
+{
+  "restaurantId": "{{restaurant_id_ownerA}}",
+  "customerName": "Late-Night Customer",
+  "customerEmail": "late@example.com",
+  "pickupAddress": {"street": "Restaurant St", "houseNumber": "1", "postalCode": "1000", "city": "City", "country": "BE"},
+  "pickupCoordinates": {"latitude": 50.85, "longitude": 4.35},
+  "dropoffAddress": {"street": "Customer Ave", "houseNumber": "99", "postalCode": "1000", "city": "City", "country": "BE"},
+  "dropoffCoordinates": {"latitude": 50.86, "longitude": 4.36},
+  "basket": [
+    {
+      "dishId": "{{dish_id_pizza}}",
+      "dishName": "{{dish_name_pizza}}",
+      "quantity": 1,
+      "priceAtPurchase": {{dish_price_pizza}}
+    }
+  ]
+}
+
+####
+###
+### US-9: As an owner, I want to re-open the restaurant
+###
+POST http://localhost:8080/restaurants/{{restaurant_id_ownerA}}/open
+Authorization: Bearer {{access_token_ownerA}}
+Content-Type: application/json
+
+{
+  "open": true
+}
+
+###
+### US-10: As an owner, I want to reject new orders
+###
+POST http://localhost:8080/orders
+Content-Type: application/json
+
+{
+  "restaurantId": "{{restaurant_id_ownerA}}",
+  "customerName": "Unlucky Customer",
+  "customerEmail": "unlucky@example.com",
+  "pickupAddress": {"street": "Restaurant St", "houseNumber": "1", "postalCode": "1000", "city": "City", "country": "BE"},
+  "pickupCoordinates": {"latitude": 50.85, "longitude": 4.35},
+  "dropoffAddress": {"street": "Customer Ave", "houseNumber": "99", "postalCode": "1000", "city": "City", "country": "BE"},
+  "dropoffCoordinates": {"latitude": 50.86, "longitude": 4.36},
+  "basket": [
+    {
+      "dishId": "{{dish_id_pizza}}",
+      "dishName": "{{dish_name_pizza}}",
+      "quantity": 1,
+      "priceAtPurchase": {{dish_price_pizza}}
+    }
+  ]
+}
+
+> {% client.global.set("order_id_to_reject", response.body.orderId); %}
+
+### Now, Owner A rejects the order
+POST http://localhost:8080/orders/{{order_id_to_reject}}/reject
+Authorization: Bearer {{access_token_ownerA}}
+Content-Type: application/json
+
+{
+  "reason": "Kitchen is too busy right now."
+}
+
+###
+### US-25: As a customer, I want to track the progress of my order
+###
+GET http://localhost:8080/orders/{{order_id_to_reject}}
+
+###
+### US-19: As a customer, I want to see a guesstimated delivery time
+###
+GET http://localhost:8080/orders/estimate?restaurantId={{restaurant_id_ownerA}}&restaurantLat=50.85&restaurantLng=4.35&customerLat=50.86&customerLng=4.36
+
+###
+### US-5: As an owner, I want to unpublish a dish
+###
+POST http://localhost:8080/restaurants/{{restaurant_id_ownerA}}/dishes/{{dish_id_pizza}}/unpublish
+Authorization: Bearer {{access_token_ownerA}}
+
+###
+### US-7: As an owner, I want to schedule changes
+###
+POST http://localhost:8080/restaurants/{{restaurant_id_ownerA}}/dishes
+Authorization: Bearer {{access_token_ownerA}}
+Content-Type: application/json
+
+{
+  "name": "Tiramisu",
+  "type": "DESSERT",
+  "foodTags": ["LACTOSE"],
+  "description": "Coffee-flavoured dessert.",
+  "price": 7.50,
+  "picture": "http://example.com/tiramisu.jpg"
+}
+
+> {% client.global.set("dish_id_tiramisu", response.body.menu[response.body.menu.length - 1].dishId); %}
+
+### Now, schedule that dish to be published in 1 hour
+POST http://localhost:8080/restaurants/{{restaurant_id_ownerA}}/dishes/schedule-changes
+Authorization: Bearer {{access_token_ownerA}}
+Content-Type: application/json
+
+{
+  "scheduledAt": "{{$datetime iso8601 1 h}}",
+  "changes": [
+    {
+      "dishId": "{{dish_id_tiramisu}}",
+      "action": "PUBLISH"
+    }
+  ]
+}
+
+###
+### US-6: As an owner, I want to apply all pending dish changes now
+###
+POST http://localhost:8080/restaurants/{{restaurant_id_ownerA}}/dishes
+Authorization: Bearer {{access_token_ownerA}}
+Content-Type: application/json
+
+{
+  "name": "Calzone",
+  "type": "MAIN",
+  "description": "Folded pizza.",
+  "price": 14.00,
+  "picture": "http://example.com/calzone.jpg"
+}
+
+### Now, apply all pending changes. This should publish "Calzone" immediately.
+### (Note: This will NOT affect the "Tiramisu" which is on a different schedule)
+POST http://localhost:8080/restaurants/{{restaurant_id_ownerA}}/dishes/apply-pending
+Authorization: Bearer {{access_token_ownerA}}

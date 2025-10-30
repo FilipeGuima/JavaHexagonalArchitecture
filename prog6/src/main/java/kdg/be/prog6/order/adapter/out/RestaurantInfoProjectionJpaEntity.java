@@ -15,20 +15,41 @@ public class RestaurantInfoProjectionJpaEntity {
     @Column(name = "restaurant_id", nullable = false, unique = true)
     private UUID restaurantId;
 
+    @Column(name = "owner_id", nullable = false)
+    private UUID ownerId;
+
     @Column(name = "default_prep_minutes", nullable = false)
     private int defaultPreparationMinutes;
 
+    @Column(name = "open", nullable = false)
+    private boolean open;
+
+    @Column(name = "address")
+    private String address;
+
     protected RestaurantInfoProjectionJpaEntity() {}
 
-    public RestaurantInfoProjectionJpaEntity(UUID restaurantId, int defaultPreparationMinutes) {
+    public RestaurantInfoProjectionJpaEntity(UUID restaurantId, UUID ownerId, int defaultPreparationMinutes, boolean open) {
         this.restaurantId = restaurantId;
+        this.ownerId = ownerId;
         this.defaultPreparationMinutes = defaultPreparationMinutes;
+        this.open = open;
+    }
+
+    public RestaurantInfoProjectionJpaEntity(UUID restaurantId, UUID ownerId, int defaultPreparationMinutes, boolean open, String address) {
+        this(restaurantId, ownerId, defaultPreparationMinutes, open);
+        this.address = address;
     }
 
     public UUID getRestaurantId() { return restaurantId; }
+    public UUID getOwnerId() { return ownerId; }
     public int getDefaultPreparationMinutes() { return defaultPreparationMinutes; }
+    public boolean isOpen() { return open; }
+    public String getAddress() { return address; }
 
     public void setRestaurantId(UUID restaurantId) { this.restaurantId = restaurantId; }
+    public void setOwnerId(UUID ownerId) { this.ownerId = ownerId; }
     public void setDefaultPreparationMinutes(int defaultPreparationMinutes) { this.defaultPreparationMinutes = defaultPreparationMinutes; }
+    public void setOpen(boolean open) { this.open = open; }
+    public void setAddress(String address) { this.address = address; }
 }
-

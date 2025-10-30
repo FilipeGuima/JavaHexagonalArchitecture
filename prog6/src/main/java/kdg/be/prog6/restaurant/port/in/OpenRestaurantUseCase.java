@@ -1,8 +1,7 @@
 package kdg.be.prog6.restaurant.port.in;
 
-import kdg.be.prog6.restaurant.domain.Restaurant;
-import kdg.be.prog6.restaurant.domain.exceptions.OwnerNotFoundException;
+import kdg.be.prog6.restaurant.adapter.in.response.RestaurantDto;
 
 public interface OpenRestaurantUseCase {
-    Restaurant openRestaurant(OpenRestaurantCommand command) throws OwnerNotFoundException;
+    RestaurantDto openRestaurant(OpenRestaurantCommand command);
 }

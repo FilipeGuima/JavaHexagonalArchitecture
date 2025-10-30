@@ -1,8 +1,7 @@
 package kdg.be.prog6.order.port.in;
 
-import kdg.be.prog6.order.domain.Order;
+import kdg.be.prog6.order.adapter.in.response.OrderDto;
 
 public interface AcceptOrderUseCase {
-    Order acceptOrder(AcceptOrderCommand command);
+    OrderDto acceptOrder(AcceptOrderCommand command);
 }
-
