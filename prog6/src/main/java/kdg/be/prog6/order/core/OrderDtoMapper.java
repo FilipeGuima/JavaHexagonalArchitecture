@@ -10,6 +10,7 @@ final class OrderDtoMapper {
         return new OrderDto(
                 order.getOrderId().uuid(),
                 order.getRestaurantId(),
+                order.getCustomerName(),
                 order.getPickupAddress(),
                 order.getPickupCoordinates(),
                 order.getDeliveryAddress(),

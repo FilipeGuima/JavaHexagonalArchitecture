@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.Map;
@@ -17,16 +18,17 @@ import java.util.Map;
 public class PriceCriteriaSnapshotStoreAdapter implements PriceCriteriaSnapshotStore {
 
     private final JdbcTemplate jdbcTemplate;
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper;
 
-    public PriceCriteriaSnapshotStoreAdapter(JdbcTemplate jdbcTemplate) {
+    public PriceCriteriaSnapshotStoreAdapter(JdbcTemplate jdbcTemplate, ObjectMapper objectMapper) {
         this.jdbcTemplate = jdbcTemplate;
+        this.objectMapper = objectMapper;
     }
 
     @Override
     public void saveSnapshot(PriceRangeCriteriaUpdatedEvent snapshot) {
         String sql = "INSERT INTO " + "platform" + "." + "platform_snapshots" + " (occurred_at, effective_as_of, definitions_json) VALUES (?, ?, ?::jsonb)";
-        jdbcTemplate.update(sql, snapshot.occurredAt(), snapshot.effectiveAsOf(), writeDefinitions(snapshot.definitions()));
+        jdbcTemplate.update(sql, snapshot.occurredAt(), java.sql.Timestamp.from(snapshot.effectiveAsOf()), writeDefinitions(snapshot.definitions()));
     }
 
     @Override
@@ -50,7 +52,7 @@ public class PriceCriteriaSnapshotStoreAdapter implements PriceCriteriaSnapshotS
 
     private Map<String, PriceRangeCriteriaUpdatedEvent.PriceRangeBoundary> readDefinitions(String json) {
         try {
-            return objectMapper.readValue(json, new TypeReference<Map<String, PriceRangeCriteriaUpdatedEvent.PriceRangeBoundary>>(){ });
+            return objectMapper.readValue(json, new TypeReference<>(){ });
         } catch (Exception e) { throw new RuntimeException(e); }
     }
 }

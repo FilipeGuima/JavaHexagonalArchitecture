@@ -64,7 +64,13 @@ public class OrderJpaAdapter implements LoadOrderPort, SaveOrderPort {
         java.util.List<OrderItem> items = entity.getItems() == null ? java.util.List.of() : entity.getItems().stream()
                 .map(i -> new OrderItem(i.getDishId(), i.getDishName(), i.getQuantity(), i.getPriceAtPurchase()))
                 .toList();
-        Order domain = new Order(
+
+        Coordinates courierCoords = null;
+        if (entity.getCourierLat() != null && entity.getCourierLng() != null) {
+            courierCoords = new Coordinates(entity.getCourierLat(), entity.getCourierLng());
+        }
+
+        return new Order(
                 new OrderId(entity.getId()),
                 entity.getRestaurantId(),
                 pickup,
@@ -77,12 +83,9 @@ public class OrderJpaAdapter implements LoadOrderPort, SaveOrderPort {
                 entity.getCustomerName(),
                 entity.getCustomerEmail(),
                 items,
-                entity.getRejectionReason()
+                entity.getRejectionReason(),
+                courierCoords
         );
-        if (entity.getCourierLat() != null && entity.getCourierLng() != null) {
-            domain.updateCourierLocation(new Coordinates(entity.getCourierLat(), entity.getCourierLng()));
-        }
-        return domain;
     }
 
     private OrderJpaEntity mapToOrderJpaEntity(Order order) {

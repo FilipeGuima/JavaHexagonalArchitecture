@@ -1,0 +1,38 @@
+@baseUrl = http://localhost:8080
+@keycloakUrl = http://localhost:8180
+@adminUsername = admin
+@adminPassword = admin
+
+# --- 1. ADMIN: Authenticate ---
+POST {{keycloakUrl}}/realms/keepdishesgoing/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+client_id=backend-client&client_secret=zxW98O7bAP9nZHUsA78LlvnvFnDddDRy&username={{adminUsername}}&password={{adminPassword}}&grant_type=password&scope=openid
+
+> {% client.global.set("access_token_admin", response.body.access_token); %}
+
+###
+
+# --- 2. ADMIN: Set Pricing Criteria (US 10) ---
+# This uses the token from the request above
+POST {{baseUrl}}/admin/pricing/criteria
+Content-Type: application/json
+Authorization: Bearer {{access_token_admin}}
+
+{
+  "effectiveAsOf": "2020-01-01T00:00:00Z",
+  "definitions": {
+    "€": {
+      "min": 0.25,
+      "max": 7.50
+    },
+    "€€": {
+      "min": 7.51,
+      "max": 19.00
+    },
+    "€€€": {
+      "min": 19.01,
+      "max": 999.99
+    }
+  }
+}

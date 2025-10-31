@@ -24,6 +24,12 @@ public class RestaurantJpaEntity {
     private String city;
     @Column(name = "country")
     private String country;
+
+    @Column(name = "latitude")
+    private Double latitude;
+    @Column(name = "longitude")
+    private Double longitude;
+
     private String url;
     private String contactEmail;
     @Enumerated(EnumType.STRING)
@@ -52,6 +58,8 @@ public class RestaurantJpaEntity {
             String postalCode,
             String city,
             String country,
+            Double latitude,
+            Double longitude,
             String url,
             String contactEmail,
             Cuisine cuisine,
@@ -68,6 +76,8 @@ public class RestaurantJpaEntity {
         this.postalCode = postalCode;
         this.city = city;
         this.country = country;
+        this.latitude = latitude;
+        this.longitude = longitude;
         this.url = url;
         this.contactEmail = contactEmail;
         this.cuisine = cuisine;
@@ -90,6 +100,11 @@ public class RestaurantJpaEntity {
     public void setCity(String city) { this.city = city; }
     public String getCountry() { return country; }
     public void setCountry(String country) { this.country = country; }
+
+    public Double getLatitude() { return latitude; }
+    public void setLatitude(Double latitude) { this.latitude = latitude; }
+    public Double getLongitude() { return longitude; }
+    public void setLongitude(Double longitude) { this.longitude = longitude; }
 
     public Cuisine getCuisine() {
         return cuisine;

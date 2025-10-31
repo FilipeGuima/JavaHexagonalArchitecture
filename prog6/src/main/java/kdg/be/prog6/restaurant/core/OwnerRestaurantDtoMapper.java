@@ -14,6 +14,7 @@ public final class OwnerRestaurantDtoMapper {
                 restaurant.getRestaurantId().uuid(),
                 restaurant.getName(),
                 restaurant.getAddress(),
+                restaurant.getCoordinates(),
                 restaurant.getUrl(),
                 restaurant.getDefaultPreparationTime(),
                 restaurant.getCuisine(),

@@ -1,5 +1,8 @@
 package kdg.be.prog6.restaurant.core;
 
+import kdg.be.prog6.common.Address;
+import kdg.be.prog6.common.Coordinates;
+import kdg.be.prog6.common.geo.GeocodingPort;
 import kdg.be.prog6.restaurant.adapter.in.response.OwnerRestaurantDto;
 import kdg.be.prog6.restaurant.domain.Restaurant;
 import kdg.be.prog6.restaurant.domain.exceptions.OwnerAlreadyHasRestaurantException;
@@ -20,13 +23,16 @@ public class OpenRestaurantUseCaseImpl implements OpenRestaurantUseCase {
     private final SaveRestaurantPort saveRestaurantPort;
     private final ApplicationEventPublisher eventPublisher;
     private final LoadRestaurantPort loadRestaurantPort;
+    private final GeocodingPort geocodingPort;
 
     public OpenRestaurantUseCaseImpl(SaveRestaurantPort saveRestaurantPort,
                                      ApplicationEventPublisher eventPublisher,
-                                     LoadRestaurantPort loadRestaurantPort) {
+                                     LoadRestaurantPort loadRestaurantPort,
+                                     GeocodingPort geocodingPort) {
         this.saveRestaurantPort = saveRestaurantPort;
         this.eventPublisher = eventPublisher;
         this.loadRestaurantPort = loadRestaurantPort;
+        this.geocodingPort = geocodingPort;
     }
 
     @Override
@@ -37,9 +43,13 @@ public class OpenRestaurantUseCaseImpl implements OpenRestaurantUseCase {
             throw new OwnerAlreadyHasRestaurantException(command.ownerId());
         }
 
+        String fullAddressStr = formatAddress(command.fullAddress());
+        Coordinates coordinates = geocodingPort.geocode(fullAddressStr).orElse(null);
+
         Restaurant restaurant = Restaurant.create(
                 command.ownerId(),
                 command.fullAddress(),
+                coordinates,
                 command.cuisine(),
                 command.name(),
                 command.pictureUrls(),
@@ -56,5 +66,19 @@ public class OpenRestaurantUseCaseImpl implements OpenRestaurantUseCase {
         logger.info("Opened new restaurant: {}", restaurant.getName());
 
         return OwnerRestaurantDtoMapper.toDto(restaurant);
+    }
+
+    private String formatAddress(Address a) {
+        if (a == null) return "";
+        StringBuilder sb = new StringBuilder();
+        if (a.street() != null) sb.append(a.street());
+        if (a.houseNumber() != null) sb.append(" ").append(a.houseNumber());
+        if (a.postalCode() != null || a.city() != null) {
+            sb.append(", ");
+            if (a.postalCode() != null) sb.append(a.postalCode()).append(" ");
+            if (a.city() != null) sb.append(a.city());
+        }
+        if (a.country() != null) sb.append(", ").append(a.country());
+        return sb.toString();
     }
 }

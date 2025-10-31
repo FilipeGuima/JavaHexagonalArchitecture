@@ -1,8 +1,10 @@
 package kdg.be.prog6.restaurant.domain;
 
 import kdg.be.prog6.common.Address;
+import kdg.be.prog6.common.Coordinates;
 import kdg.be.prog6.common.events.*;
 import kdg.be.prog6.common.events.payload.AddressPayload;
+import kdg.be.prog6.common.events.payload.CoordinatesPayload;
 import kdg.be.prog6.common.events.payload.TimeRangePayload;
 import kdg.be.prog6.restaurant.domain.exceptions.DishNameNotUniqueException;
 import kdg.be.prog6.restaurant.domain.exceptions.TooManyPublishedDishesException;
@@ -13,6 +15,7 @@ import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -27,6 +30,7 @@ public class Restaurant {
     private UUID ownerId;
     private String name;
     private Address address;
+    private Coordinates coordinates;
     private String url;
     private String contactEmail;
     private Cuisine cuisine;
@@ -39,19 +43,20 @@ public class Restaurant {
 
     private boolean open;
 
-    public static Restaurant create(UUID ownerId, Address address, Cuisine cuisine, String name, String url, String contactEmail, Map<DayOfWeek, TimeRange> openingHours, Duration defaultPreparationTime) {
-        return new Restaurant(ownerId, address, cuisine, name, url, contactEmail, openingHours, defaultPreparationTime);
+    public static Restaurant create(UUID ownerId, Address address, Coordinates coordinates, Cuisine cuisine, String name, String url, String contactEmail, Map<DayOfWeek, TimeRange> openingHours, Duration defaultPreparationTime) {
+        return new Restaurant(ownerId, address, coordinates, cuisine, name, url, contactEmail, openingHours, defaultPreparationTime);
     }
 
-    public static Restaurant rehydrate(RestaurantId restaurantId, UUID ownerId, String name, Address address, String url, String contactEmail, Cuisine cuisine, Map<DayOfWeek, TimeRange> openingHours, Duration defaultPreparationTime, List<Dish> menu, boolean open) {
-        return new Restaurant(restaurantId, ownerId, name, address, url, contactEmail, cuisine, openingHours, defaultPreparationTime, menu, open);
+    public static Restaurant rehydrate(RestaurantId restaurantId, UUID ownerId, String name, Address address, Coordinates coordinates, String url, String contactEmail, Cuisine cuisine, Map<DayOfWeek, TimeRange> openingHours, Duration defaultPreparationTime, List<Dish> menu, boolean open) {
+        return new Restaurant(restaurantId, ownerId, name, address, coordinates, url, contactEmail, cuisine, openingHours, defaultPreparationTime, menu, open);
     }
 
-    private Restaurant(UUID ownerId, Address address, Cuisine cuisine, String name, String url, String contactEmail, Map<DayOfWeek, TimeRange> openingHours, Duration defaultPreparationTime) {
+    private Restaurant(UUID ownerId, Address address, Coordinates coordinates, Cuisine cuisine, String name, String url, String contactEmail, Map<DayOfWeek, TimeRange> openingHours, Duration defaultPreparationTime) {
         this.restaurantId = RestaurantId.create();
         this.ownerId = ownerId;
         this.name = name;
         this.address = address;
+        this.coordinates = coordinates;
         this.url = url;
         this.contactEmail = contactEmail;
         this.cuisine = cuisine;
@@ -68,17 +73,23 @@ public class Restaurant {
                         ));
 
         this.domainEvents.add(new RestaurantOpenedEvent(
-                this.ownerId, this.restaurantId.uuid(), this.name, AddressPayload.fromDomain(this.address),
+                LocalDateTime.now(),
+                this.ownerId,
+                this.restaurantId.uuid(),
+                this.name,
+                AddressPayload.fromDomain(this.address),
+                CoordinatesPayload.fromDomain(this.coordinates),
                 eventOpeningHours,
                 this.defaultPreparationTime
         ));
     }
 
-    public Restaurant(RestaurantId restaurantId, UUID ownerId, String name, Address address, String url, String contactEmail, Cuisine cuisine, Map<DayOfWeek, TimeRange> openingHours, Duration defaultPreparationTime, List<Dish> menu, boolean open) {
+    public Restaurant(RestaurantId restaurantId, UUID ownerId, String name, Address address, Coordinates coordinates, String url, String contactEmail, Cuisine cuisine, Map<DayOfWeek, TimeRange> openingHours, Duration defaultPreparationTime, List<Dish> menu, boolean open) {
         this.restaurantId = restaurantId;
         this.ownerId = ownerId;
         this.name = name;
         this.address = address;
+        this.coordinates = coordinates;
         this.url = url;
         this.contactEmail = contactEmail;
         this.cuisine = cuisine;
@@ -266,6 +277,7 @@ public class Restaurant {
     public RestaurantId getRestaurantId() { return restaurantId; }
     public UUID getOwnerId() { return ownerId; }
     public Address getAddress() { return address; }
+    public Coordinates getCoordinates() { return coordinates; }
     public Cuisine getCuisine() { return cuisine; }
     public List<DomainEvent> getDomainEvents() { return domainEvents; }
     public String getName() { return name; }

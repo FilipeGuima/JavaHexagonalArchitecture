@@ -16,6 +16,8 @@ CREATE TABLE IF NOT EXISTS restaurant.restaurant (
                                                      postal_code VARCHAR(50),
                                                      city VARCHAR(100),
                                                      country VARCHAR(100),
+                                                     latitude DOUBLE PRECISION, -- added
+                                                     longitude DOUBLE PRECISION, -- added
                                                      url VARCHAR(255),
                                                      contact_email VARCHAR(255),
                                                      cuisine VARCHAR(50),
@@ -49,8 +51,7 @@ CREATE TABLE IF NOT EXISTS restaurant.scheduled_change_batch (
                                                                  restaurant_id UUID NOT NULL,
                                                                  scheduled_at TIMESTAMP WITH TIME ZONE NOT NULL,
                                                                  status VARCHAR(50) NOT NULL,
-                                                                 applied_at TIMESTAMP WITH TIME ZONE,
-                                                                 error_message VARCHAR(2000)
+                                                                 applied_at TIMESTAMP WITH TIME ZONE
 );
 
 CREATE TABLE IF NOT EXISTS restaurant.scheduled_change_item (

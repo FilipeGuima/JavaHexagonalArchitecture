@@ -1,6 +1,7 @@
 package kdg.be.prog6.restaurant.adapter.out;
 
 import kdg.be.prog6.common.Address;
+import kdg.be.prog6.common.Coordinates;
 import kdg.be.prog6.restaurant.domain.Dish;
 import kdg.be.prog6.restaurant.domain.Restaurant;
 import kdg.be.prog6.restaurant.domain.RestaurantId;
@@ -53,11 +54,19 @@ public class RestaurantJpaAdapter implements LoadRestaurantPort, SaveRestaurantP
 
     private Restaurant mapToRestaurantDomainEntity(RestaurantJpaEntity entity) {
         Address address = new Address(entity.getStreet(), entity.getHouseNumber(), entity.getPostalCode(), entity.getCity(), entity.getCountry());
+        Coordinates coordinates = null;
+        if (entity.getLatitude() != null && entity.getLongitude() != null) {
+            try {
+                coordinates = new Coordinates(entity.getLatitude(), entity.getLongitude());
+            } catch (Exception ignored) {
+            }
+        }
         return Restaurant.rehydrate(
                 RestaurantId.of(entity.getId()),
                 entity.getOwnerId(),
                 entity.getName(),
                 address,
+                coordinates,
                 entity.getUrl(),
                 entity.getContactEmail(),
                 entity.getCuisine(),
@@ -117,6 +126,8 @@ public class RestaurantJpaAdapter implements LoadRestaurantPort, SaveRestaurantP
                 restaurant.getAddress() != null ? restaurant.getAddress().postalCode() : null,
                 restaurant.getAddress() != null ? restaurant.getAddress().city() : null,
                 restaurant.getAddress() != null ? restaurant.getAddress().country() : null,
+                restaurant.getCoordinates() != null ? restaurant.getCoordinates().latitude() : null,
+                restaurant.getCoordinates() != null ? restaurant.getCoordinates().longitude() : null,
                 restaurant.getUrl(),
                 restaurant.getContactEmail(),
                 restaurant.getCuisine(),

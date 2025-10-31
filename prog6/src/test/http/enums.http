@@ -1,0 +1,6 @@
+GET http://localhost:8080/cuisines
+Accept: application/json
+
+GET http://localhost:8080/foodtags
+Accept: application/json
+

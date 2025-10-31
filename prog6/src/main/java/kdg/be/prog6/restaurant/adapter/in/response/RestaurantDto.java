@@ -1,6 +1,7 @@
 package kdg.be.prog6.restaurant.adapter.in.response;
 
 import kdg.be.prog6.common.Address;
+import kdg.be.prog6.common.Coordinates;
 import kdg.be.prog6.restaurant.domain.Cuisine;
 import kdg.be.prog6.restaurant.domain.TimeRange;
 
@@ -14,6 +15,7 @@ public record RestaurantDto(
         UUID restaurantId,
         String name,
         Address address,
+        Coordinates coordinates,
         String url,
         Duration defaultPreparationTime,
         Cuisine cuisine,

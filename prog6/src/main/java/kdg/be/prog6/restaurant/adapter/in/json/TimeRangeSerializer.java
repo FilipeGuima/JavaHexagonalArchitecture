@@ -18,7 +18,10 @@ public class TimeRangeSerializer extends JsonSerializer<TimeRange> {
             gen.writeNull();
             return;
         }
-        String str = value.open().format(FORMATTER) + "-" + value.close().format(FORMATTER);
-        gen.writeString(str);
+
+        gen.writeStartObject();
+        gen.writeStringField("open", value.open().format(FORMATTER));
+        gen.writeStringField("close", value.close().format(FORMATTER));
+        gen.writeEndObject();
     }
 }

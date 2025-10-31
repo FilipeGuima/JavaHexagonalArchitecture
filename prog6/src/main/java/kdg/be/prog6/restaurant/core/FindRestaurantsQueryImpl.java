@@ -1,6 +1,5 @@
 package kdg.be.prog6.restaurant.core;
 
-import kdg.be.prog6.common.geo.GeocodingPort;
 import kdg.be.prog6.restaurant.adapter.in.response.RestaurantDto;
 import kdg.be.prog6.restaurant.domain.Dish;
 import kdg.be.prog6.restaurant.domain.DishStatus;
@@ -12,10 +11,8 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 import kdg.be.prog6.common.events.PriceRangeCriteriaUpdatedEvent;
 import kdg.be.prog6.common.port.out.PriceCriteriaSnapshotStore;
@@ -24,12 +21,10 @@ import kdg.be.prog6.common.port.out.PriceCriteriaSnapshotStore;
 public class FindRestaurantsQueryImpl implements FindRestaurantsQuery {
 
     private final LoadRestaurantPort loadRestaurantPort;
-    private final GeocodingPort geocodingPort;
     private final PriceCriteriaSnapshotStore priceCriteriaSnapshotStore;
 
-    public FindRestaurantsQueryImpl(LoadRestaurantPort loadRestaurantPort, GeocodingPort geocodingPort, PriceCriteriaSnapshotStore priceCriteriaSnapshotStore) {
+    public FindRestaurantsQueryImpl(LoadRestaurantPort loadRestaurantPort, PriceCriteriaSnapshotStore priceCriteriaSnapshotStore) {
         this.loadRestaurantPort = loadRestaurantPort;
-        this.geocodingPort = geocodingPort;
         this.priceCriteriaSnapshotStore = priceCriteriaSnapshotStore;
     }
 
@@ -64,10 +59,10 @@ public class FindRestaurantsQueryImpl implements FindRestaurantsQuery {
 
             restaurants = restaurants.stream()
                     .filter(r -> {
-                        String full = formatAddress(r);
-                        double distance = geocodingPort.geocode(full)
-                                .map(coords -> haversine(oLat, oLng, coords.latitude(), coords.longitude()))
-                                .orElse(Double.MAX_VALUE);
+                        if (r.getCoordinates() == null) {
+                            return false;
+                        }
+                        double distance = haversine(oLat, oLng, r.getCoordinates().latitude(), r.getCoordinates().longitude());
                         if (maxDistanceKm.isPresent() && distance > maxDistanceKm.get()) return false;
                         if (maxEta.isPresent()) {
                             int travel = (int) Math.ceil(distance * 60.0 / 25.0);
@@ -88,23 +83,11 @@ public class FindRestaurantsQueryImpl implements FindRestaurantsQuery {
                     .toList();
         }
 
-        restaurants.sort(Comparator.comparing(Restaurant::getName, String.CASE_INSENSITIVE_ORDER));
-        return restaurants.stream().map(RestaurantDtoMapper::toDto).toList();
-    }
+        restaurants = restaurants.stream()
+                .sorted(Comparator.comparing(Restaurant::getName, String.CASE_INSENSITIVE_ORDER))
+                .toList();
 
-    private static String formatAddress(Restaurant r) {
-        var a = r.getAddress();
-        if (a == null) return "";
-        StringBuilder sb = new StringBuilder();
-        if (a.street() != null) sb.append(a.street());
-        if (a.houseNumber() != null) sb.append(" ").append(a.houseNumber());
-        if (a.postalCode() != null || a.city() != null) {
-            sb.append(", ");
-            if (a.postalCode() != null) sb.append(a.postalCode()).append(" ");
-            if (a.city() != null) sb.append(a.city());
-        }
-        if (a.country() != null) sb.append(", ").append(a.country());
-        return sb.toString();
+        return restaurants.stream().map(RestaurantDtoMapper::toDto).toList();
     }
 
     private boolean matchesPriceRange(Restaurant r, String requestedRange, PriceRangeCriteriaUpdatedEvent rules) {
@@ -139,7 +122,7 @@ public class FindRestaurantsQueryImpl implements FindRestaurantsQuery {
     private String nthCategoryKeyByMin(PriceRangeCriteriaUpdatedEvent rules, int n) {
         if (n <= 0) return "";
         return rules.definitions().entrySet().stream()
-                .sorted(Comparator.comparing(e -> e.getValue().min(), (a, b) -> {
+                .sorted(java.util.Comparator.comparing(e -> e.getValue().min(), (a, b) -> {
                     if (a == null && b == null) return 0;
                     if (a == null) return -1;
                     if (b == null) return 1;
@@ -156,7 +139,7 @@ public class FindRestaurantsQueryImpl implements FindRestaurantsQuery {
     }
 
     private static String normalizeKey(String key) {
-        return key == null ? "" : key.trim().toLowerCase(Locale.ROOT);
+        return key == null ? "" : key.trim().toLowerCase(java.util.Locale.ROOT);
     }
 
     private double averagePublishedDishPrice(Restaurant r) {

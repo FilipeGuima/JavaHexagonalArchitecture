@@ -6,7 +6,7 @@
 POST {{keycloakUrl}}/realms/keepdishesgoing/protocol/openid-connect/token
 Content-Type: application/x-www-form-urlencoded
 
-client_id=backend-client&client_secret=zxW98O7bAP9nZHUsA78LlvnvFnDddDRy&username=owner&password=owner&grant_type=password&scope=openid
+client_id=backend-client&client_secret=zxW98O7bAP9nZHUsA78LlvnvFnDddDRy&username=owner2&password=owner2&grant_type=password&scope=openid
 
 > {% client.global.set("access_token_ownerA", response.body.access_token); %}
 
@@ -48,7 +48,7 @@ Authorization: Bearer {{access_token_ownerA}}
 Content-Type: application/json
 
 {
-  "name": "PEIXE VERDE",
+  "name": "HAMBBURGER",
   "type": "MAIN",
   "foodTags": ["GLUTEN", "LACTOSE"],
   "description": "Classic Roman pasta with guanciale, pecorino, and egg yolk.",

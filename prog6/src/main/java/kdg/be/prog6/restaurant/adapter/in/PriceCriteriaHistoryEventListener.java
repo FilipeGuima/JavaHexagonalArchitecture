@@ -9,6 +9,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.Timestamp;
+
 @Component
 public class PriceCriteriaHistoryEventListener {
 
@@ -27,12 +29,11 @@ public class PriceCriteriaHistoryEventListener {
     public void on(PriceRangeCriteriaUpdatedEvent event) {
         try {
             String json = objectMapper.writeValueAsString(event.definitions());
-            String sql = "INSERT INTO restaurant.price_criteria_history (occurred_at, effective_as_of, definitions_json) VALUES (?, ?, ?::jsonb)";
-            jdbcTemplate.update(sql, event.occurredAt(), event.effectiveAsOf(), json);
+            String sql = "INSERT INTO restaurant." + "price_criteria_history (occurred_at, effective_as_of, definitions_json) VALUES (?, ?, ?::jsonb)";
+            jdbcTemplate.update(sql, event.occurredAt(), Timestamp.from(event.effectiveAsOf()), json);
             log.info("[PriceCriteriaHistoryEventListener] projected criteria event at {}, effective {}", event.occurredAt(), event.effectiveAsOf());
         } catch (Exception e) {
             throw new RuntimeException("Failed to project PriceRangeCriteriaUpdatedEvent", e);
         }
     }
 }
-

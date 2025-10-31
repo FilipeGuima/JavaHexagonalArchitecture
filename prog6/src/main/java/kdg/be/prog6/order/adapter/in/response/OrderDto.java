@@ -10,6 +10,7 @@ import java.util.UUID;
 public record OrderDto(
         UUID orderId,
         UUID restaurantId,
+        String customerName,
         Address pickupAddress,
         Coordinates pickupCoordinates,
         Address deliveryAddress,

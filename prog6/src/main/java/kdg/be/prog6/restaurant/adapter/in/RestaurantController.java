@@ -29,13 +29,13 @@ import org.springframework.web.bind.annotation.*;
 import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.LocalTime;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import kdg.be.prog6.common.Address;
+import kdg.be.prog6.restaurant.port.in.FindOwnerRestaurantByOwnerIdQuery;
+import kdg.be.prog6.restaurant.port.in.GetCuisinesQuery;
+import kdg.be.prog6.restaurant.port.in.GetFoodTagsQuery;
 
 @RestController
 public class RestaurantController {
@@ -56,6 +56,9 @@ public class RestaurantController {
     private final FindRestaurantByIdQuery findRestaurantByIdQuery;
     private final FindMenuQuery findMenuQuery;
     private final GetPriceEvolutionQuery getPriceEvolutionQuery;
+    private final FindOwnerRestaurantByOwnerIdQuery findOwnerRestaurantByOwnerIdQuery;
+    private final GetCuisinesQuery getCuisinesQuery;
+    private final GetFoodTagsQuery getFoodTagsQuery;
 
     public RestaurantController(OpenRestaurantUseCase openRestaurantUseCase,
                                 FindAllRestaurantsQuery findAllRestaurantsQuery,
@@ -71,7 +74,10 @@ public class RestaurantController {
                                 FindRestaurantsQuery findRestaurantsQuery,
                                 FindRestaurantByIdQuery findRestaurantByIdQuery,
                                 FindMenuQuery findMenuQuery,
-                                GetPriceEvolutionQuery getPriceEvolutionQuery) {
+                                GetPriceEvolutionQuery getPriceEvolutionQuery,
+                                FindOwnerRestaurantByOwnerIdQuery findOwnerRestaurantByOwnerIdQuery,
+                                GetCuisinesQuery getCuisinesQuery,
+                                GetFoodTagsQuery getFoodTagsQuery) {
         this.openRestaurantUseCase = openRestaurantUseCase;
         this.findAllRestaurantsQuery = findAllRestaurantsQuery;
         this.setRestaurantOpenUseCase = setRestaurantOpenUseCase;
@@ -87,6 +93,9 @@ public class RestaurantController {
         this.findRestaurantByIdQuery = findRestaurantByIdQuery;
         this.findMenuQuery = findMenuQuery;
         this.getPriceEvolutionQuery = getPriceEvolutionQuery;
+        this.findOwnerRestaurantByOwnerIdQuery = findOwnerRestaurantByOwnerIdQuery;
+        this.getCuisinesQuery = getCuisinesQuery;
+        this.getFoodTagsQuery = getFoodTagsQuery;
     }
 
     private Cuisine parseCuisine(String cuisine) {
@@ -422,5 +431,30 @@ public class RestaurantController {
     public ResponseEntity<List<GetPriceEvolutionQuery.PriceEvolutionDto>> getPriceEvolution(@PathVariable UUID restaurantId) {
         var history = getPriceEvolutionQuery.getHistory(restaurantId);
         return ResponseEntity.ok(history);
+    }
+
+    @GetMapping("/cuisines")
+    public ResponseEntity<List<String>> getCuisines() {
+        return ResponseEntity.ok(getCuisinesQuery.getAll());
+    }
+
+    @GetMapping("/foodtags")
+    public ResponseEntity<List<String>> getFoodTags() {
+        return ResponseEntity.ok(getFoodTagsQuery.getAll());
+    }
+
+    @PreAuthorize("hasAuthority('owner')")
+    @GetMapping("/owner/restaurant")
+    public ResponseEntity<OwnerRestaurantDto> findOwnerRestaurant(@AuthenticationPrincipal Jwt jwt) {
+        UUID ownerIdFromToken;
+        try {
+            ownerIdFromToken = UUID.fromString(jwt.getSubject());
+        } catch (Exception ex) {
+            return ResponseEntity.status(401).build();
+        }
+
+        return this.findOwnerRestaurantByOwnerIdQuery.findByOwnerId(ownerIdFromToken)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 }

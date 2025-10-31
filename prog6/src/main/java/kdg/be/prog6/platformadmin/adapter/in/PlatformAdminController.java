@@ -13,9 +13,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 @RestController
 @RequestMapping("/admin/pricing")
 public class PlatformAdminController {
+
+    private static final Logger log = LoggerFactory.getLogger(PlatformAdminController.class);
 
     private final UpdatePriceCriteriaUseCase updatePriceCriteriaUseCase;
     private final GetPriceCriteriaHistoryQuery getPriceCriteriaHistoryQuery;
@@ -44,6 +49,7 @@ public class PlatformAdminController {
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().build();
         } catch (Exception e) {
+            log.error("Failed to update price criteria", e);
             return ResponseEntity.status(500).build();
         }
     }
@@ -54,4 +60,3 @@ public class PlatformAdminController {
         return ResponseEntity.ok(getPriceCriteriaHistoryQuery.getHistory());
     }
 }
-

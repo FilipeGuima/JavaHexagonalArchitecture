@@ -44,18 +44,19 @@ public class Order {
     private String rejectionReason;
 
     public Order(OrderId orderId,
-                  UUID restaurantId,
-                  Address pickupAddress,
-                  Coordinates pickupCoordinates,
-                  Address deliveryAddress,
-                  Coordinates deliveryCoordinates,
-                  OrderStatus status,
-                  Instant createdAt,
-                  Instant updatedAt,
-                  String customerName,
-                  String customerEmail,
-                  List<OrderItem> items,
-                  String rejectionReason) {
+                 UUID restaurantId,
+                 Address pickupAddress,
+                 Coordinates pickupCoordinates,
+                 Address deliveryAddress,
+                 Coordinates deliveryCoordinates,
+                 OrderStatus status,
+                 Instant createdAt,
+                 Instant updatedAt,
+                 String customerName,
+                 String customerEmail,
+                 List<OrderItem> items,
+                 String rejectionReason,
+                 Coordinates courierLocation) {
         this.orderId = Objects.requireNonNull(orderId, "orderId");
         this.restaurantId = Objects.requireNonNull(restaurantId, "restaurantId");
         this.pickupAddress = Objects.requireNonNull(pickupAddress, "pickupAddress");
@@ -69,6 +70,24 @@ public class Order {
         this.customerEmail = Objects.requireNonNull(customerEmail, "customerEmail");
         this.items = items == null ? List.of() : List.copyOf(items);
         this.rejectionReason = rejectionReason;
+        this.courierLocation = courierLocation;
+    }
+
+    public Order(OrderId orderId,
+                 UUID restaurantId,
+                 Address pickupAddress,
+                 Coordinates pickupCoordinates,
+                 Address deliveryAddress,
+                 Coordinates deliveryCoordinates,
+                 OrderStatus status,
+                 Instant createdAt,
+                 Instant updatedAt,
+                 String customerName,
+                 String customerEmail,
+                 List<OrderItem> items,
+                 String rejectionReason) {
+        this(orderId, restaurantId, pickupAddress, pickupCoordinates, deliveryAddress, deliveryCoordinates, status,
+                createdAt, updatedAt, customerName, customerEmail, items, rejectionReason, null);
     }
 
     public static Order create(UUID restaurantId,
