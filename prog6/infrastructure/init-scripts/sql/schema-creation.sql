@@ -51,6 +51,7 @@ CREATE TABLE IF NOT EXISTS restaurant.scheduled_change_batch (
                                                                  restaurant_id UUID NOT NULL,
                                                                  scheduled_at TIMESTAMP WITH TIME ZONE NOT NULL,
                                                                  status VARCHAR(50) NOT NULL,
+                                                                 error_message VARCHAR(2000),
                                                                  applied_at TIMESTAMP WITH TIME ZONE
 );
 
